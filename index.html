@@ -1616,6 +1616,7 @@ Dziennik świadomych decyzji, których nie da się wyczytać z eksportu Hevy (`d
 | 2026-11-12 | * | zasada | Korekta wpisu z 2026-11-12 (gotowość do podniesienia i limit podniesień): poprawny powód to „Decyzja Jakuba 12.11 po analizie logów z 10.11: podniesienia wchodzą coraz ciężej”; treść zasady bez zmian | Poprawka powodu (DB-09); dane w CFG.raiseBothFrom, CFG.raiseGroups i CFG.maxRaisesPerSession bez zmian |
 | 2026-11-15 | * | zasada | Brzuch: unoszenie nóg prostych na poręczach zamiast unoszenia kolan, na stałe w FBW_A i FBW_B; 2 albo 3 serie; ocena = suma powtórzeń z 2 pierwszych serii | Decyzja Jakuba 15–16.11: trudniejsza wersja ćwiczenia zamiast dokładania powtórzeń |
 | 2026-11-18 | * | zasada | Najwyżej 1 podniesienie w każdej grupie (pchanie, ciągnięcie, nogi); bez osobnego limitu 2 na trening | Decyzja Jakuba 18.11: limit miał chronić przed 3 podniesieniami na górę ciała naraz, a przy jednym w grupie na górę wypadają najwyżej 2 |
+| 2026-11-22 | * | zasada | Czas treningu 75–90 min, 90 min to twardy limit | Decyzja Jakuba 22.11: treningi zaczęły przekraczać 90 min (94–95 min) |
 </script>
 <div class="an" id="an" role="dialog" aria-modal="true" aria-labelledby="an-title" hidden>
   <div class="an-panel">
@@ -1713,7 +1714,7 @@ const CFG = {
   // Kontrola maszyny przypisanej domyślnie (brak słowa maszyny w notatce, np. chest press → talerze):
   defaultMachineRefSessions: 3,   // tyle poprzednich treningów tej maszyny daje medianę ciężaru roboczego
   defaultMachineMaxDev: 0.15,     // ostrzeżenie, gdy ciężar roboczy odbiega od mediany o więcej (15%)
-  durationBand: [75, 95],  // docelowa długość treningu (min), decyzje.md 30.10
+  durationBand: [75, 90],  // docelowa długość treningu (min); 90 min to twardy limit (decyzje.md 22.11)
   // Stan planu (nagłówek): zmiana planu wynika z wyników, nie z kalendarza.
   planWindowDays: 28,      // okno oceny: tyle ostatnich dni od najnowszego treningu
   planProgressShare: 0.5,  // „plan działa”: wzrost w co najmniej takiej części ćwiczeń
