@@ -1628,7 +1628,7 @@ Dziennik świadomych decyzji, których nie da się wyczytać z eksportu Hevy (`d
   - `wyjatek` z Ćwiczenie = `*`: dzień z kolumny Data (albo okres do daty końca) wyłączony z oceny progresji (sygnały, zastoje, karty progresu). Wpis ze słowem „limit” w treści, np. „… nie przekroczenie limitu (do RRRR-MM-DD)”, to wyjątek od limitu treningów w tygodniu: tydzień (od poniedziałku do niedzieli, jak w dashboardzie), którego wszystkie treningi są w okresie wpisu, dashboard liczy jako zgodny z limitem, a dni treningowe z rzędu w tym okresie nie są ostrzeżeniem (bez ⚠, bez ℹ i bez dopisku). Taki wpis nie wyłącza treningów z oceny progresji.
   - `zasada` z Ćwiczenie = `*`, której treść wymienia FBW_A / FBW_B / FBW_C: zmiana planu na rutyny; najwcześniejsza Data takiego wpisu to początek rozpoznawania rutyn po tytule treningu (kontrola kolejności), a wpis jest znacznikiem na kartach progresu. Znacznikiem jest też taki wpis z datą początku kolejnego cyklu planu (`CFG.cycleFrom`, np. cykl 2 od 2026-11-08); listy ćwiczeń rutyn każdego cyklu są w `PLAN` i w założeniach (sekcja 3). Tekst „trening DD.MM (tytuł) = FBW_X” (rok z Daty) przypisuje rutynę FBW_X treningowi z tego dnia niezależnie od tytułu w Hevy.
 - **Data końca (każdy typ):** „do RRRR-MM-DD” w kolumnie Zmiana (małymi literami, data nie wcześniejsza niż Data) oznacza, że wpis obowiązuje od Daty do tej daty włącznie. Dashboard bierze ją pod uwagę przy wpisach opisujących stan w czasie: `wyjatek`, `kategoria`, `alias`, `maszyna` z podziałem według notatki oraz `zasada` „Tydzień utrwalenia…”. Bez daty końca `wyjatek` dotyczy tylko dnia z kolumny Data, a pozostałe wpisy obowiązują od Daty bezterminowo. Przy wpisach-zdarzeniach (np. zmiana ciężaru, kolejność, decyzja przerywająca licznik zastoju) i okresach maszyn z własnym zapisem („przed RRRR-MM-DD”, „Okres niepewny do RRRR-MM-DD”) data końca jest tylko informacją.
-- Zasady liczenia z wpisów `zasada` dla `*` z 16.10 (RPE ostatniej serii, limit podniesień), 22.10 (kolejność listy „gotowe”), 25.10 (budowanie powtórzeń, zastój przy budowaniu, rozgrzewka) i 27.10 (wzrost sumy wobec najlepszej sumy na ciężarze, kolejność ćwiczenia powiązanego w tym samym treningu) dashboard bierze z `CFG` w szablonie (`raiseMaxLastRpe`, `raiseRpeFrom`, `maxRaisesPerSession`, `relatedLifts`, `buildBestFrom`, `relatedOrderFrom`) i z kodu, nie z treści wpisu: zmiana takiej zasady wymaga też zmiany `CFG`. Tak samo kontrola kolejności (wpisy `kolejnosc` dla `*` z 27.10 i 29.10): wszystkie ruchy z rutyny (pominięcie = informacja ℹ) i izolacja po swoim ćwiczeniu głównym (pary z `CFG.relatedLifts`); wcześniejszych wpisów `kolejnosc` kontrola kolejności nie czyta.
+- Zasady z wpisów `zasada` i `kolejnosc` dla `*` dashboard liczy z `CFG` i kodu, nie z treści wpisu, więc zmiana takiej zasady wymaga też zmiany `CFG` (lista w `NOTATKI_PROJEKTU.md`, „Gdzie zmieniać ustawienia”).
 - W tekście komórek nie używamy znaku `|`.
 - Nowe wpisy dopisujemy na końcu tabeli. Starych nie edytujemy; jeśli coś się zmienia, dopisujemy nowy wpis zaczynający się od „Korekta wpisu z RRRR-MM-DD:”.
 
@@ -1685,6 +1685,8 @@ Dziennik świadomych decyzji, których nie da się wyczytać z eksportu Hevy (`d
 | 2026-11-15 | * | zasada | Brzuch: unoszenie nóg prostych na poręczach zamiast unoszenia kolan, na stałe w FBW_A i FBW_B; 2 albo 3 serie; ocena = suma powtórzeń z 2 pierwszych serii | Decyzja Jakuba 15–16.11: trudniejsza wersja ćwiczenia zamiast dokładania powtórzeń |
 | 2026-11-18 | * | zasada | Najwyżej 1 podniesienie w każdej grupie (pchanie, ciągnięcie, nogi); bez osobnego limitu 2 na trening | Decyzja Jakuba 18.11: limit miał chronić przed 3 podniesieniami na górę ciała naraz, a przy jednym w grupie na górę wypadają najwyżej 2 |
 | 2026-11-22 | * | zasada | Czas treningu 75–90 min, 90 min to twardy limit | Decyzja Jakuba 22.11: treningi zaczęły przekraczać 90 min (94–95 min) |
+| 2026-11-29 | Preacher Curl (Machine) | zasada | Zastój na 32 kg: przerwa 2 min przed 3. serią, ciężar bez zmian | Decyzja Jakuba 26.11: trzy treningi z rzędu bez czystego 3 × 12 (22, 24, 26.11), mniejszego kroku na maszynie nie ma |
+| 2026-11-30 | * | zasada | Korekta wpisu z 2026-11-22: 90 min to granica do planowania (9–10 ćwiczeń + rozgrzewka), nie twardy limit; przekroczenie o kilka minut nie jest błędem | Doprecyzowanie Jakuba 30.11 |
 </script>
 <div class="an" id="an" role="dialog" aria-modal="true" aria-labelledby="an-title" hidden>
   <div class="an-panel">
@@ -1782,7 +1784,7 @@ const CFG = {
   // Kontrola maszyny przypisanej domyślnie (brak słowa maszyny w notatce, np. chest press → talerze):
   defaultMachineRefSessions: 3,   // tyle poprzednich treningów tej maszyny daje medianę ciężaru roboczego
   defaultMachineMaxDev: 0.15,     // ostrzeżenie, gdy ciężar roboczy odbiega od mediany o więcej (15%)
-  durationBand: [75, 90],  // docelowa długość treningu (min); 90 min to twardy limit (decyzje.md 22.11)
+  durationBand: [75, 90],  // docelowa długość treningu (min); 90 min to granica do planowania, nie twardy limit (decyzje.md 22.11, korekta 30.11)
   // Stan planu (nagłówek): zmiana planu wynika z wyników, nie z kalendarza.
   planWindowDays: 28,      // okno oceny: tyle ostatnich dni od najnowszego treningu
   planProgressShare: 0.5,  // „plan działa”: wzrost w co najmniej takiej części ćwiczeń
@@ -3435,10 +3437,10 @@ function anMachines(it) {
   return { cur, older: withPts.filter(e => e !== cur).sort((a, b) => lastOf(b) - lastOf(a)) };
 }
 // Początek zakresu czasu (null = całość).
-function anStart() {
+function anStart(range) {
   const ws = MODEL.workouts, latest = ws[ws.length - 1].start;
-  if (AN.range === "last") return midnight(ws[Math.max(0, ws.length - CFG.recentWorkouts)].start);
-  if (AN.range === "cycle") {
+  if (range === "last") return midnight(ws[Math.max(0, ws.length - CFG.recentWorkouts)].start);
+  if (range === "cycle") {
     const from = CFG.cycleFrom.map(isoDay).filter(d => d <= latest).sort((a, b) => a - b).pop();
     return from || (PLAN_CHANGES.length ? PLAN_CHANGES[0].date : null);
   }
@@ -3509,13 +3511,18 @@ function anRender() {
     inp.checked = eff[k]; inp.disabled = off || lock;
     inp.closest("label").classList.toggle("dis", off || lock);
   }
-  document.querySelectorAll("#an-range button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.range === AN.range)));
   $("#an-old").checked = AN.old;
-  const start = anStart();
-  $("#an-range-note").textContent = AN.range === "cycle" ? `Bieżący cykl: od ${start ? fmtDate(start) : "początku danych"}.` : AN.range === "last" ? `Od ${fmtDate(start)}.` : "Wszystkie treningi.";
-
   const { cur, older } = anMachines(it);
   const machines = [cur, ...(AN.old ? older : [])].filter(Boolean);
+  // Zakres bez żadnego treningu tego ćwiczenia (np. leg extension w bieżącym cyklu): pokazuję „Całość” i zaznaczam ten przycisk;
+  // zapamiętany wybór zakresu (AN.range) zostaje, więc kolejne ćwiczenie wraca do niego.
+  const hasIn = r => { const s0 = anStart(r); return machines.some(e => e.cardProgress.some(p => !s0 || +midnight(p.date) >= +s0)); };
+  const range = AN.range !== "all" && machines.length && !hasIn(AN.range) ? "all" : AN.range;
+  document.querySelectorAll("#an-range button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.range === range)));
+  const start = anStart(range);
+  $("#an-range-note").textContent = range === "cycle" ? `Bieżący cykl: od ${start ? fmtDate(start) : "początku danych"}.` : range === "last" ? `Od ${fmtDate(start)}.` : "Wszystkie treningi.";
+  if (range !== AN.range) $("#an-range-note").textContent = "Brak treningów w wybranym zakresie – pokazano całość";
+
   const inWin = e => e.cardProgress.filter(p => !start || +midnight(p.date) >= +start);
   const leftKg = eff.kg || eff.e1rm, repsSep = eff.reps && leftKg, repsMain = eff.reps && !leftKg, rpeRight = eff.rpe && (leftKg || repsMain);
   const SHAPE = i => SHAPES[i % SHAPES.length];
@@ -3541,12 +3548,12 @@ function anRender() {
 
   // Opis i legenda.
   const n = cur ? inWin(cur).length : 0;
-  let range = "";
+  let rangeTxt = "";
   if (cur && n) {
     const p = inWin(cur), a = p[0], b = p[p.length - 1];
-    range = isReps ? `, suma ${nf(a.sum)} → ${nf(b.sum)} powt.` : `, ${nf(a.kg, 1)} → ${nf(b.kg, 1)} kg`;
+    rangeTxt = isReps ? `, suma ${nf(a.sum)} → ${nf(b.sum)} powt.` : `, ${nf(a.kg, 1)} → ${nf(b.kg, 1)} kg`;
   }
-  $("#an-meta").textContent = cur ? `Aktualnie: ${cur.name} · ${n} ${plTrening(n)} w zakresie${range}` : "Brak ćwiczenia z danymi.";
+  $("#an-meta").textContent = cur ? `Aktualnie: ${cur.name} · ${n} ${plTrening(n)} w zakresie${rangeTxt}` : "Brak ćwiczenia z danymi.";
   const mIcon = i => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><path d="${shapePath(SHAPE(i), 7, 7, 4)}" fill="${css("--text-secondary")}"/></svg>`;
   const axisTxt = { kg: "lewa oś, kg", e1rm: "lewa oś, kg", rpe: rpeRight ? "prawa oś, 6–10" : "oś 6–10", reps: repsSep ? "osobny wykres poniżej" : "lewa oś, powt." };
   $("#an-legend").innerHTML = AN_MEASURES.filter(([k]) => eff[k]).map(([k, name, tok, dash]) =>
