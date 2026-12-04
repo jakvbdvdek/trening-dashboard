@@ -1746,6 +1746,8 @@ Dziennik świadomych decyzji, których nie da się wyczytać z eksportu Hevy (`d
 | 2026-11-22 | * | zasada | Czas treningu 75–90 min, 90 min to twardy limit | Decyzja Jakuba 22.11: treningi zaczęły przekraczać 90 min (94–95 min) |
 | 2026-11-29 | Preacher Curl (Machine) | zasada | Zastój na 32 kg: przerwa 2 min przed 3. serią, ciężar bez zmian | Decyzja Jakuba 26.11: trzy treningi z rzędu bez czystego 3 × 12 (22, 24, 26.11), mniejszego kroku na maszynie nie ma |
 | 2026-11-30 | * | zasada | Korekta wpisu z 2026-11-22: 90 min to granica do planowania (9–10 ćwiczeń + rozgrzewka), nie twardy limit; przekroczenie o kilka minut nie jest błędem | Doprecyzowanie Jakuba 30.11 |
+| 2026-12-03 | * | wyjatek | Trening w domu (hantle) zamiast siłowni; ostatni trening cyklu 2 | Brak siłowni 3.12 |
+| 2026-12-04 | * | zasada | Cykl 3: FBW_HARD (3 × 6 / 3 × 8) i FBW_LIGHT (3 × 12 / 3 × 15) na zmianę; osobne ciężary i liczniki na rutynę | Decyzja Jakuba 30.11 i 3.12 |
 </script>
 <div class="an" id="an" role="dialog" aria-modal="true" aria-labelledby="an-title" hidden>
   <div class="an-panel">
@@ -1797,6 +1799,7 @@ const CFG = {
   // powiązanym (podniesienie z danych). Nazwy z Hevy; „Chest Press (Machine)” obejmuje obie maszyny z notatki (talerze i stos).
   relatedLifts: {
     "Preacher Curl (Machine)": ["Seated Row (Machine)", "Lat Pulldown (Machine)"],
+    "EZ Bar Biceps Curl": ["Seated Row (Machine)", "Lat Pulldown (Machine)"],
     "Seated Triceps Press": ["Chest Press (Machine)", "Seated Shoulder Press (Machine)", "Shoulder Press (Machine Plates)"],
     "Lateral Raise (Dumbbell)": ["Seated Shoulder Press (Machine)", "Shoulder Press (Machine Plates)"],
     "Rear Delt Reverse Fly (Machine)": ["Seated Row (Machine)"],
@@ -1823,7 +1826,7 @@ const CFG = {
   // Nazwy z Hevy; maszyny wydzielone z notatki (np. „Chest Press (talerze)”) dostają grupę ćwiczenia źródłowego. Hip thrust = CFG.hipThrust.
   raiseGroups: {
     "pchanie": ["Seated Shoulder Press (Machine)", "Shoulder Press (Machine Plates)", "Chest Press (Machine)", "Chest Fly (Machine)", "Seated Triceps Press", "Lateral Raise (Dumbbell)"],
-    "ciągnięcie": ["Seated Row (Machine)", "Lat Pulldown (Machine)", "Rear Delt Reverse Fly (Machine)", "Preacher Curl (Machine)"],
+    "ciągnięcie": ["Seated Row (Machine)", "Lat Pulldown (Machine)", "Rear Delt Reverse Fly (Machine)", "Preacher Curl (Machine)", "EZ Bar Biceps Curl"],
     "nogi": ["Leg Press (Machine)", "Hip Thrust (Machine)", "Seated Leg Curl (Machine)"],
   },
   cleanMaxRpe: 9.5,        // czysta seria: bez upadku i RPE najwyżej tyle (czyli < 10)
@@ -1850,10 +1853,17 @@ const CFG = {
   // Od tego dnia (najnowszy trening) wzrost = wyższy ciężar roboczy albo ten sam ciężar i większa suma powtórzeń (decyzje.md 2026-11-07); wcześniej sam ciężar.
   planRepsFrom: "2026-11-07",
   planStallMain: 3,        // „czas na przegląd planu”: tyle głównych ćwiczeń (złożonych) w zastoju jednocześnie
+  planSeriesMinSessions: 3, // seria (ćwiczenie, rutyna) bez treningu sprzed okna jest oceniana od tylu pełnych treningów (1. to dobór ciężaru, podniesienie najwcześniej po 2 czystych); wcześniej bez oceny
   planMinSessions: 12,     // cel regularności (decyzje.md 28.10): 3 treningi w tygodniu pn–nd = 12 w oknie; poniżej najpierw regularność, nie zmiana planu
   // Cykle planu (zalozenia sekcja 3): cykl 1 od początku rozpoznawania rutyn, kolejne od tych dat (cykl 2: decyzje.md 2026-11-08).
   // Rutyny każdego cyklu w PLAN (pole routines). Wpis „zasada” dla * z FBW_A / B / C z datą początku cyklu = znacznik na kartach progresu.
-  cycleFrom: ["2026-11-08"],
+  cycleFrom: ["2026-11-08", "2026-12-04"],
+  // Cykl 3 (od cycleFrom[1], decyzje.md 2026-12-04): rutyny FBW_HARD (H) i FBW_LIGHT (L) na zmianę; ćwiczenie z rutyny ma osobną serię (ciężar, gotowość, zastój,
+  // budowanie) dla każdej pary (ćwiczenie, rutyna): nazwa z Hevy + „ · Hard” / „ · Light”. Cele powtórzeń wg rutyny i kategorii (złożone = kategorie zlozone_*;
+  // wpisy „kategoria” dla * ich nie zmieniają). Rozgrzewka (tylko opis, liczba serii nie jest oceniana): Hard 2 serie przed leg pressem, chest pressem i shoulder pressem,
+  // 1 przed hip thrustem; Light przed shoulder pressem i chest pressem.
+  routineSplitFrom: "2026-12-04",
+  routineTargets: { H: { zlozone: 6, izolacja: 8 }, L: { zlozone: 12, izolacja: 15 } },
   hipThrust: "Hip Thrust (Machine)",   // nazwa w Hevy (potwierdzona w CSV 10.11; w aplikacji po polsku „Hip thrust (maszyna)”); w FAMILIES każde ćwiczenie z „Hip Thrust” w nazwie
   hipThrustWarmupFrom: "2026-11-10",   // rozgrzewka wymagana także przed hip thrustem od tego dnia (decyzje.md 2026-11-10; dwie serie rozgrzewkowe dozwolone)
   // Przypięte notatki z Hevy (nazwa w Hevy → teksty): notatka zawierająca tylko taki tekst (bez wielkości liter, interpunkcji i spacji)
@@ -1898,7 +1908,7 @@ const FAMILIES = [
 const familyOf = name => (FAMILIES.find(([, re]) => re.test(name)) || [name])[0];
 // Kategoria w dniu `date`: wpis „kategoria” dla tego ćwiczenia w decyzje.md (zmiana kategorii, od Daty do daty końca) nadpisuje FAMILIES.
 const categoryOf = (name, date = new Date()) => {
-  const ov = DECISIONS.filter(d => d.type === "kategoria" && d.ex === name && inForce(d, date)).sort((a, b) => a.date - b.date).pop();
+  const ov = DECISIONS.filter(d => d.type === "kategoria" && (d.ex === name || d.ex === unrout(name)) && inForce(d, date)).sort((a, b) => a.date - b.date).pop();
   if (ov) return ov.change.split(/[\s,;]/)[0];
   const f = FAMILIES.find(([, re]) => re.test(name));
   const cat = f ? f[2] : muscleOf(name) === "Brzuch" ? "brzuch" : "izolacja";
@@ -1908,34 +1918,33 @@ const categoryOf = (name, date = new Date()) => {
 // `routines`: dla każdego cyklu (CFG.cycleFrom; cykl 1, cykl 2, …) rutyny, w których ruch występuje (FBW_A / FBW_B / FBW_C, robione po kolei
 // A → B → C, od wpisu „zasada” dla * w decyzje.md wymieniającego FBW_A); w kontroli kolejności ruchy wymagane w rutynie, "" = poza rutynami cyklu.
 const PLAN = [
-  { main: "Leg Press (Machine)", label: "Leg press", routines: ["ABC", "AC"] },
-  { main: "Leg Extension (Machine)", label: "Leg extension", routines: ["A", ""] },
-  { main: "Seated Leg Curl (Machine)", label: "Seated leg curl", routines: ["AC", "B"] },
-  { main: CFG.hipThrust, label: "Hip thrust", routines: ["", "B"] },
-  { main: "Seated Shoulder Press (Machine)", label: "Wyciskanie nad głowę", routines: ["ABC", "ABC"] },
-  { main: "Chest Press (Machine)", label: "Wyciskanie na klatkę", routines: ["ABC", "ABC"] },
-  { main: "Seated Row (Machine)", label: "Wiosłowanie", routines: ["ABC", "ABC"] },
-  { main: "Chest Fly (Machine)", label: "Rozpiętki", routines: ["B", "BC"] },
-  { main: "Rear Delt Reverse Fly (Machine)", label: "Tył barków", routines: ["B", "AC"] },
-  { main: "Lat Pulldown (Machine)", label: "Ściąganie drążka", routines: ["AC", "AC"] },
-  { main: "Lateral Raise (Dumbbell)", label: "Wznosy bokiem", routines: ["BC", "ABC"] },
-  { main: "Preacher Curl (Machine)", label: "Biceps", routines: ["ABC", "ABC"] },
-  { main: "Seated Triceps Press", label: "Triceps", routines: ["ABC", "ABC"] },
+  { main: "Leg Press (Machine)", label: "Leg press", routines: ["ABC", "AC", "H"] },
+  { main: "Leg Extension (Machine)", label: "Leg extension", routines: ["A", "", ""] },
+  { main: "Seated Leg Curl (Machine)", label: "Seated leg curl", routines: ["AC", "B", ""] },
+  { main: CFG.hipThrust, label: "Hip thrust", routines: ["", "B", "H"] },
+  { main: "Seated Shoulder Press (Machine)", label: "Wyciskanie nad głowę", routines: ["ABC", "ABC", "HL"] },
+  { main: "Chest Press (Machine)", label: "Wyciskanie na klatkę", routines: ["ABC", "ABC", "HL"] },
+  { main: "Seated Row (Machine)", label: "Wiosłowanie", routines: ["ABC", "ABC", "HL"] },
+  { main: "Chest Fly (Machine)", label: "Rozpiętki", routines: ["B", "BC", "L"] },
+  { main: "Rear Delt Reverse Fly (Machine)", label: "Tył barków", routines: ["B", "AC", "L"] },
+  { main: "Lat Pulldown (Machine)", label: "Ściąganie drążka", routines: ["AC", "AC", "HL"] },
+  { main: "Lateral Raise (Dumbbell)", label: "Wznosy bokiem", routines: ["BC", "ABC", "HL"] },
+  { main: "Preacher Curl (Machine)", label: "Biceps", routines: ["ABC", "ABC", "HL"], names: ["Preacher Curl (Machine)", "EZ Bar Biceps Curl"] },
+  { main: "Seated Triceps Press", label: "Triceps", routines: ["ABC", "ABC", "HL"] },
   // `from` / `before` (opcjonalne, RRRR-MM-DD): ruch w rutynach od dnia `from` włącznie / przed dniem `before`; poza tym zakresem jak "" (spoza rutyn);
 // zamienniki `subs` obowiązują razem z ruchem (od `from`).
   // `subs`: zamienniki spoza rodziny ruchu (nazwy z Hevy): zrobione zamiast ruchu nie zaliczają go, ale w kontroli „Pominięte” ℹ ma dopisek
   // „zamiennik: …”. Leg Raise od 15.11: unoszenie kolan (zastąpione ćwiczenie) i crunch (awaryjny brzuch, decyzja DB-10).
   // `byName`: pozycję zalicza tylko ćwiczenie `main` (po nazwie), a nie cała rodzina ruchu; takie ćwiczenie nie zalicza też innych pozycji
   // ze swojej rodziny (Leg Raise i Knee Raise są w jednej rodzinie „Brzuch”, ale to osobne pozycje planu).
-  { main: "Leg Raise Parallel Bars", label: "Brzuch", routines: ["", "AB"], from: "2026-11-15", byName: true, subs: ["Knee Raise Parallel Bars", "Crunch (Machine)"] },
-  { main: "Knee Raise Parallel Bars", label: "Brzuch", routines: ["ABC", "AB"], before: "2026-11-15" },
+  { main: "Leg Raise Parallel Bars", label: "Brzuch", routines: ["", "AB", "HL"], noSplit: true, from: "2026-11-15", byName: true, subs: ["Knee Raise Parallel Bars", "Crunch (Machine)"] },
+  { main: "Knee Raise Parallel Bars", label: "Brzuch", routines: ["ABC", "AB", ""], before: "2026-11-15" },
 ];
 // Czy ćwiczenie `name` należy do pozycji PLAN `r`: rodzina ruchu `main`, a przy `byName` tylko samo `main`.
 const BY_NAME = new Set(PLAN.filter(r => r.byName).map(r => r.main));
 const inSlot = (r, name) => r.byName ? name === r.main : !BY_NAME.has(name) && familyOf(name) === familyOf(r.main);
 // Rutyny ruchu w dniu `date` (z cyklu tego dnia i zakresu from / before); "" = poza rutynami.
 const routinesOn = (r, date) => (r.from && date < isoDay(r.from)) || (r.before && date >= isoDay(r.before)) ? "" : r.routines[cycleOf(date)];
-const ROUTINE_NAMES = ["A", "B", "C"];
 // Cykl planu w dniu `date`: 0 = cykl 1, 1 = cykl 2 (od CFG.cycleFrom[0]) …
 const cycleOf = date => CFG.cycleFrom.filter(s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d) <= date; }).length;
 
@@ -1988,11 +1997,30 @@ const targetsOn = date => {
 const TARGETS = [...new Set([0, ...TARGET_DECS.flatMap(d => d.end ? [+d.date, +d.end] : [+d.date])])].sort((a, b) => a - b)
   .map(t => ({ from: new Date(t), reps: targetsOn(new Date(t)) }));
 // Cel obowiązujący w dniu `date` dla danego ćwiczenia.
-const targetFor = (name, date) => TARGETS.filter(t => t.from <= date).pop().reps[categoryOf(name, date)];
+const targetFor = (name, date) => routineTargetFor(name, date) ?? TARGETS.filter(t => t.from <= date).pop().reps[categoryOf(name, date)];
 
 const isoDay = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const shiftDay = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const dm = d => `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}`;
+// Rutyny: litery A / B / C (cykle 1–2) oraz H = FBW_HARD, L = FBW_LIGHT (cykl 3, od CFG.routineSplitFrom). Zestaw rutyn zależy od cyklu dnia.
+const ROUTINE_LABEL = { A: "FBW_A", B: "FBW_B", C: "FBW_C", H: "FBW_HARD", L: "FBW_LIGHT" };
+const routineLabel = n => ROUTINE_LABEL[n] || "FBW_" + n;
+const routineSet = date => cycleOf(date) >= 2 ? ["H", "L"] : ["A", "B", "C"];
+// Seria cyklu 3 (para ćwiczenie + rutyna): nazwa z Hevy + „ · Hard” / „ · Light”. unrout = nazwa z Hevy, routineOfName = litera rutyny (H / L) albo null (seria sprzed cyklu 3).
+const ROUTINE_SUFFIX = { H: "Hard", L: "Light" };
+const SUFFIX_RE = / · (Hard|Light)$/;
+const unrout = name => name.replace(SUFFIX_RE, "");
+const routineOfName = name => { const m = name.match(SUFFIX_RE); return m ? m[1][0] : null; };
+const ROUTINE_SPLIT_FROM = isoDay(CFG.routineSplitFrom);
+// Cykl 3 w dniu `date` (serie osobno dla rutyn).
+const splitOn = date => date >= ROUTINE_SPLIT_FROM;
+// Cel cyklu 3 dla serii z końcówką rutyny (złożone / izolacja wg kategorii); null = ćwiczenie bez celu wg rutyny (np. brzuch, seria sprzed cyklu 3).
+const routineTargetFor = (name, date) => {
+  const L = routineOfName(name);
+  if (!L || !splitOn(date)) return null;
+  const cat = categoryOf(name, date);
+  return cat === "brzuch" ? null : CFG.routineTargets[L][/^zlozone/.test(cat) ? "zlozone" : "izolacja"];
+};
 // Czysto, ale bez zapasu: ostatnia seria treningu z RPE powyżej CFG.raiseMaxLastRpe, oceniane dla treningów od CFG.raiseRpeFrom.
 const RAISE_RPE_FROM = isoDay(CFG.raiseRpeFrom);
 const noReserve = x => x.p.date >= RAISE_RPE_FROM && x.lastRpe > CFG.raiseMaxLastRpe;
@@ -2089,7 +2117,8 @@ function noteContent(note, source, name) {
   return rest.replace(/[\p{P}\p{S}\s]/gu, "") ? note : "";
 }
 // Ćwiczenie źródłowe w Hevy dla maszyny wydzielonej z notatki i dla starego wariantu (do wpisów decyzje.md, powiązań i kolejności).
-const sourceOf = name => (SPLITS.find(s => name.startsWith(baseName(s.ex) + " (")) || variantPeriod(name) || {}).ex || name;
+// Seria cyklu 3 (końcówka „ · Hard” / „ · Light”) ma to samo ćwiczenie źródłowe co nazwa bez końcówki.
+const sourceOf = name => { const b = unrout(name); return (SPLITS.find(s => b.startsWith(baseName(s.ex) + " (")) || variantPeriod(b) || {}).ex || b; };
 // Grupa podniesień (CFG.raiseGroups) po nazwie ćwiczenia albo jego ćwiczenia źródłowego; null = poza grupami.
 const raiseGroupOf = name => Object.keys(CFG.raiseGroups).find(g => CFG.raiseGroups[g].some(n => n === name || n === sourceOf(name))) || null;
 
@@ -2139,6 +2168,14 @@ function parseDate(s) {
 const num = s => { if (s == null || s === "") return null; const v = parseFloat(s.replace(",", ".")); return isNaN(v) ? null : v; };
 const e1rm = s => s.reps === 1 ? s.kg : s.kg * (1 + s.reps / 30);
 
+// Nazwa serii w treningu `w`: od CFG.routineSplitFrom ćwiczenie z rutyny FBW_HARD / FBW_LIGHT (pozycja PLAN z tą rutyną, bez `noSplit`, np. brzuch z masą ciała)
+// dostaje końcówkę rutyny, więc ciężar, gotowość, zastój i budowanie liczą się osobno dla pary (ćwiczenie, rutyna). Seria niepewna (`keep`) i ćwiczenia
+// spoza rutyn (np. seated leg curl w Hard) zostają bez końcówki.
+function seriesName(name, w, keep) {
+  const n = routineOf(w);
+  if (keep || !ROUTINE_SUFFIX[n] || !splitOn(w.start)) return name;
+  return PLAN.some(r => !r.noSplit && routinesOn(r, w.start).includes(n) && inSlot(r, name)) ? `${name} · ${ROUTINE_SUFFIX[n]}` : name;
+}
 function buildModel(rows) {
   const byKey = new Map(), warnings = new Map();
   for (const r of rows) {
@@ -2152,7 +2189,7 @@ function buildModel(rows) {
       text: `${title}, ${fmtDateLong(start)}: w notatce ćwiczenia są oba słowa (${split.hits.join(", ")}): „${r.exercise_notes}”. ` +
         `Trening potraktowany jako niepewny (osobny punkt, bez sygnałów i zastojów). Popraw notatkę w Hevy i wyeksportuj dane ponownie.` });
     w.sets.push({
-      ex: per ? per.name : split ? split.name : title, type: r.set_type || "normal",
+      ex: seriesName(per ? per.name : split ? split.name : title, w, !!(split && split.uncertain)), type: r.set_type || "normal",
       kg: num(r.weight_kg), reps: num(r.reps), km: num(r.distance_km), sec: num(r.duration_seconds), rpe: num(r.rpe),
       note: r.exercise_notes || "", workout: w,
       // solo: trening z oboma słowami (osobny punkt niepewny); defaulted: maszyna przypisana domyślnie (brak słowa w notatce).
@@ -2732,7 +2769,7 @@ function relatedRaises(e, from, cur) {
   const names = relatedOf(e.name);
   if (!names.length) return [];
   const seq = seqOf(cur.workout), before = r => cur.date < RELATED_ORDER_FROM || seq.indexOf(r.name) < seq.indexOf(e.name);
-  return MODEL.exercises.filter(r => r !== e && r.kind === "weight" && !r.uncertain && names.some(n => r.name === n || sourceOf(r.name) === n))
+  return MODEL.exercises.filter(r => r !== e && r.kind === "weight" && !r.uncertain && routineOfName(r.name) === routineOfName(e.name) && names.some(n => r.name === n || sourceOf(r.name) === n))
     .flatMap(r => markRaises(r, r.progress.filter(p => !isExcluded(p.date)).map(p => sessionInfo(r, p)).filter(x => x.full))
       .filter((x, i) => i === x.k && x.raised != null && x.p.date > from && x.p.date <= cur.date && (x.p.workout !== cur.workout || before(r)))
       .map(x => ({ e: r, x })));
@@ -2746,7 +2783,7 @@ const exDecisions = e => DECISIONS.filter(d => (d.ex === e.name || d.ex === sour
   .sort((a, b) => a.date - b.date);
 
 // Wpis „ciezar” w decyzje.md po ostatnim treningu tej maszyny: decyzja już zapadła, sygnał z danych jest nieaktualny.
-const decisionAfter = (e, s) => DECISIONS.filter(x => x.type === "ciezar" && x.ex === e.name && dayDiff(s.li.p.date, x.date) > 0)
+const decisionAfter = (e, s) => DECISIONS.filter(x => x.type === "ciezar" && (x.ex === e.name || x.ex === unrout(e.name)) && dayDiff(s.li.p.date, x.date) > 0)
   .sort((a, b) => a.date - b.date).pop();
 
 // Sygnał z ostatniego pełnego treningu, oceniany względem celu z jego dnia.
@@ -2769,7 +2806,7 @@ function signalOf(e, s) {
   // dla tej maszyny z datą po poprzednim treningu i najpóźniej w dniu tego treningu.
   const prev = s.full[s.full.length - 2];
   if (prev && li.kg < prev.kg) {
-    const d = DECISIONS.find(x => x.type === "ciezar" && x.ex === e.name && dayDiff(prev.p.date, x.date) > 0 && x.date <= li.p.date);
+    const d = DECISIONS.find(x => x.type === "ciezar" && (x.ex === e.name || x.ex === unrout(e.name)) && dayDiff(prev.p.date, x.date) > 0 && x.date <= li.p.date);
     if (d) return { st: "old", label: "↓ Świadome zejście", why: `${kg(prev.kg)} → ${kg(li.kg)} wg decyzje.md (${fmtDate(d.date)}).` };
     notes.push(`Spadek ${kg(prev.kg)} → ${kg(li.kg)} bez wpisu w decyzje.md.`);
   }
@@ -2814,7 +2851,7 @@ function signalOf(e, s) {
 
 // Zmiana planu na rutyny A / B / C: wpis „zasada” dla * w decyzje.md, który wymienia FBW_A / FBW_B / FBW_C.
 // Od jego daty rutynę treningu rozpoznaję po tytule; wcześniejsze treningi oceniam po staremu (Klata+ / Plecy+).
-const PLAN_CHANGES = DECISIONS.filter(d => d.ex === "*" && d.type === "zasada" && /\bFBW_[ABC]\b/i.test(d.change)).sort((a, b) => a.date - b.date);
+const PLAN_CHANGES = DECISIONS.filter(d => d.ex === "*" && d.type === "zasada" && /\bFBW_(?:[ABC]|HARD|LIGHT)\b/i.test(d.change)).sort((a, b) => a.date - b.date);
 // Tydzień utrwalenia: wpis „zasada” dla * zaczynający się od „Tydzień utrwalenia”: od Daty do daty końca („do RRRR-MM-DD”) albo
 // zakres dni w treści, np. „18–22.10” (rok z daty wpisu). Podniesienia są wtedy wstrzymane decyzją, więc „zaległe podniesienia” z tych dni nie są ostrzeżeniem.
 const CONSOLIDATION = (() => {
@@ -2834,8 +2871,8 @@ const routineOf = w => {
   if (!ROUTINES_FROM || w.start < ROUTINES_FROM) return null;
   const mapped = mappedRoutine(w);
   if (mapped) return mapped.r;
-  const m = w.title.match(/FBW_([ABC])(?![\p{L}\d_+])/iu);
-  return m ? m[1].toUpperCase() : null;
+  const m = w.title.match(/FBW_(HARD|LIGHT|[ABC])(?![\p{L}\d_+])/iu);
+  return m ? ({ HARD: "H", LIGHT: "L" }[m[1].toUpperCase()] || m[1].toUpperCase()) : null;
 };
 
 // Ćwiczenia z masą ciała (np. unoszenie kolan): bez stałego celu, bez zastojów i podniesień ciężaru.
@@ -2885,20 +2922,27 @@ const seqOf = w => [...new Set(w.sets.map(s => s.ex))].filter(n => MODEL.exByNam
 const slot = r => ({ label: r.label, r, main: r.main, subs: r.subs || [] });
 const slotsFor = w => {
   const n = routineOf(w), on = r => routinesOn(r, w.start);
-  return PLAN.filter(r => n ? on(r).includes(n) : on(r) && ROUTINE_NAMES.every(x => on(r).includes(x))).map(slot);
+  return PLAN.filter(r => n ? on(r).includes(n) : on(r) && routineSet(w.start).every(x => on(r).includes(x))).map(slot);
 };
 // Obecny dzień planu: dzisiaj albo dzień najnowszego treningu, jeśli jest późniejszy (np. fikcyjne treningi w testach); obecny cykl z tego dnia.
 const planNow = () => new Date(Math.max(Date.now(), +MODEL.workouts[MODEL.workouts.length - 1].start));
 const cycleNow = () => cycleOf(planNow());
 // Ćwiczenie z rutyn obecnego cyklu (rodzina ruchu z pozycji PLAN z rutynami w tym dniu). Spoza rutyn (np. Leg Extension od cyklu 2,
 // Knee Raise od 15.11): bez listy „gotowe”, zastojów i „do obserwacji”; historia zostaje na wykresach i w rekordach.
-const inCurrentRoutines = name => { const d = planNow(); return PLAN.some(r => routinesOn(r, d) && inSlot(r, name)); };
+// Od cyklu 3 tylko seria z końcówką rutyny, której rutyna jest w pozycji PLAN (seria sprzed cyklu 3 jest historią poprzedniego cyklu).
+const inCurrentRoutines = name => {
+  const d = planNow(), L = routineOfName(name);
+  return PLAN.some(r => { const on = routinesOn(r, d); return on && inSlot(r, name) && (!splitOn(d) || r.noSplit || (!!L && on.includes(L))); });
+};
 
 // Kontrola kolejności (decyzje.md 29.10): wszystkie ruchy z rutyny (pominięcie = informacja ℹ, liczona jako zgodna; zamiennik z tej samej
 // rodziny ruchu liczy się jako ten ruch, ćwiczenie spoza rutyny nie jest błędem) i izolacja po swoim ćwiczeniu głównym; reszta kolejności dowolna.
 function orderCheck(w) {
   const seq = seqOf(w), r = {};
-  const miss = slotsFor(w).filter(sl => !seq.some(n => inSlot(sl.r, n)));
+  // Dzień-wyjątek (np. trening w domu na hantlach, decyzje.md): ćwiczenia spoza rutyn nie zastępują ruchu z rodziny, ruch zalicza tylko ćwiczenie
+  // z nazwy pozycji PLAN (`names`, domyślnie `main`); pominięte maszyny to ℹ.
+  const own = isExcluded(w.start), has = (sl, n) => own ? (sl.r.names || [sl.main]).includes(unrout(n)) : inSlot(sl.r, n);
+  const miss = slotsFor(w).filter(sl => !seq.some(n => has(sl, n)));
   const missing = miss.map(sl => sl.label.toLowerCase());
   r.missing = missing.length ? { st: "exc", t: "pominięte: " + missing.join(", ") } : { st: "ok" };
   // Zamiast pominiętego ruchu zrobiono zamiennik z PLAN `subs` (np. Knee Raise albo Crunch zamiast Leg Raise od 15.11): dopisek, nadal ℹ.
@@ -2952,14 +2996,18 @@ function renderSignals() {
     const all = MODEL.exercises
       .filter(x => inSlot(r, x.name) &&(x.kind === "weight" || x.kind === "reps") && !isClosed(x.name))
       .map(x => ({ e: x, s: x.kind === "reps" ? repsStats(x) : exStats(x) })).filter(x => x.s)
-      .sort((a, b) => (b.e.name === r.main) - (a.e.name === r.main) || lastUse(b.e) - lastUse(a.e));
-    const machines = all.filter(x => active(x.e));
+      .sort((a, b) => (unrout(b.e.name) === r.main) - (unrout(a.e.name) === r.main) || lastUse(b.e) - lastUse(a.e));
+    // Od cyklu 3 serie osobno dla rutyn (nazwa z końcówką „ · Hard” / „ · Light”); serie sprzed cyklu 3 (bez końcówki) to historia poprzedniego cyklu:
+    // ostatni wynik bez oceny, bez listy „gotowe”, zastojów i „Stanu planu”.
+    const SPL = splitOn(planNow()) && !r.noSplit;
+    const cur = SPL ? all.filter(x => routineOfName(x.e.name)) : all, prevAct = SPL ? all.filter(x => !routineOfName(x.e.name) && active(x.e)) : [];
+    const machines = cur.filter(x => active(x.e));
     // Ruch spoza rutyn obecnego cyklu bez żadnych danych (np. hip thrust przed cyklem 2) nie ma wiersza.
     const routines = routinesOn(r, planNow());
     if (!routines && !all.length) return [];
     i++;
     // Tag z rutynami obecnego cyklu, gdy ruch nie występuje we wszystkich.
-    const tag = routines.length < ROUTINE_NAMES.length ? ` <span class="tag">${routines ? [...routines].map(n => "FBW_" + n).join(", ") : "poza rutynami"}</span>` : "";
+    const tag = routines.length < routineSet(planNow()).length ? ` <span class="tag">${routines ? [...routines].map(routineLabel).join(", ") : "poza rutynami"}</span>` : "";
     const head = (k) => `<td class="nw dim">${k ? "" : i}</td>
       <td>${k ? "" : `<b>${esc(r.label)}</b>${tag}`}`;
     // Ruch spoza rutyn obecnego cyklu (od startu cyklu): tylko tag „poza rutynami” i ostatni wynik, bez plakietki sygnału i bez okna
@@ -2972,6 +3020,10 @@ function renderSignals() {
         <td><div class="why">Poza rutynami obecnego cyklu${esc(since)}: bez oceny, listy „gotowe”, zastojów i „Stanu planu”.</div></td>
         <td>${decCell(e.name)}</td></tr>`);
     }
+    const prevRow = ({ e, s }, k) => `<tr>${head(k)}<div class="why">${esc(e.name)}</div></td>
+        <td class="dim">${esc(s.reps ? repsDesc(s.li) : desc(s.li))}</td><td class="nw dim">—</td>
+        <td><span class="badge st-old">◌ Poprzedni cykl</span><div class="why">Cykl 2 (do ${esc(fmtDate(shiftDay(ROUTINE_SPLIT_FROM, -1)))}): bez oceny, listy „gotowe”, zastojów i „Stanu planu”. Od cyklu 3 ocena osobno dla ${esc([...routines].map(routineLabel).join(" i "))}.</div></td>
+        <td>${decCell(e.name)}</td></tr>`;
     if (!machines.length) {
       // Same treningi z okresu niepewnego (decyzje.md): nie ma z czym porównywać, do pierwszego treningu na nazwanej maszynie.
       const unsure = MODEL.exercises.filter(x => inSlot(r, x.name) && x.uncertain && x.progress.length)
@@ -2980,14 +3032,15 @@ function renderSignals() {
       // Nowy wariant (wpis „maszyna … inny wariant”) jeszcze bez treningu: stary wariant nie daje sygnałów.
       const vp = !unsure && PERIODS.find(p => p.variant && inSlot(r, p.ex) &&!MODEL.exByName.has(p.ex) && MODEL.exByName.has(p.name));
       return [`<tr>${head(0)}<div class="why">${esc(unsure ? unsure.name : r.main)}</div></td>
-        <td class="dim">${lastU ? esc(desc(lastU)) : "—"}</td><td class="nw">${bodyweight(r.main) ? NO_GOAL : goal(r.main)}</td>
+        <td class="dim">${lastU ? esc(desc(lastU)) : "—"}</td><td class="nw">${SPL && !cur.length && !unsure ? [...routines].map(L => `<div>${esc(routineLabel(L))}: ${CFG.sets} × ${routineTargetFor(`${r.main} · ${ROUTINE_SUFFIX[L]}`, planNow()) ?? "—"}</div>`).join("") : bodyweight(r.main) ? NO_GOAL : goal(r.main)}</td>
         <td>${unsure ? `<span class="badge st-old">◌ Brak porównywalnych danych</span><div class="why">Ostatnie treningi w okresie niepewnym (decyzje.md). Sygnały wrócą po pierwszym treningu z rozpoznaną maszyną.</div>`
           : vp ? `<span class="badge st-old">◌ Nowy wariant</span><div class="why">${esc(vp.ex)} od ${esc(fmtDate(vp.to))} to nowy wariant (decyzje.md); wcześniejsze treningi („${esc(vp.name)}”) są na wykresie i w rekordach, bez sygnałów. Sygnał po pierwszym treningu nowego wariantu.</div>`
-          : all.length ? `<span class="badge st-old">◌ Nieużywane</span><div class="why">Żadna maszyna z tego ruchu nie była używana w ostatnich ${CFG.signalsActiveDays} dniach (ostatnio ${esc(fmtDate(new Date(lastUse(all[0].e))))}).</div>`
+          : SPL && !cur.length ? `<span class="badge st-old">◌ Nowy cykl</span><div class="why">Cykl 3: brak jeszcze treningu ${esc([...routines].map(routineLabel).join(" ani "))} z tym ruchem; sygnał po pierwszym takim treningu (osobno dla każdej rutyny).</div>`
+          : cur.length ? `<span class="badge st-old">◌ Nieużywane</span><div class="why">Żadna maszyna z tego ruchu nie była używana w ostatnich ${CFG.signalsActiveDays} dniach (ostatnio ${esc(fmtDate(new Date(lastUse(cur[0].e))))}).</div>`
           : `<span class="badge st-old">◌ Brak danych</span>`}</td>
-        <td>${decCell(unsure ? PERIODS.find(p => p.name === unsure.name).ex : r.main)}</td></tr>`];
+        <td>${decCell(unsure ? PERIODS.find(p => p.name === unsure.name).ex : r.main)}</td></tr>`, ...prevAct.map((x, j) => prevRow(x, j + 1))];
     }
-    return machines.map(({ e, s }, k) => {
+    return [...machines.map(({ e, s }, k) => {
       if (s.reps) {
         const sig = repsSignal(s);
         return `<tr>${head(k)}<div class="why">${esc(e.name)}</div></td>
@@ -3009,7 +3062,7 @@ function renderSignals() {
         <td><span class="badge st-${sig.st}">${esc(sig.label)}</span>${sig.info ? `<div class="rel-info">ℹ ${esc(sig.info)}</div>` : ""}<div class="why">${esc([sig.why, extra].filter(Boolean).join(" "))}</div></td>
         <td>${decCell(e.name)}</td>
       </tr>`;
-    });
+    }), ...prevAct.map((x, j) => prevRow(x, machines.length + j))];
   });
   // Ostrzeżenia z danych: w notatce ćwiczenia oba słowa maszyny, więc trening jest niepewny.
   $("#signals-warn").innerHTML = MODEL.warnings.map(x =>
@@ -3024,8 +3077,8 @@ function renderSignals() {
   const limitRule = perGroup ? `najwyżej 1 podniesienie w każdej grupie (${groupNames.join(", ")}; od ${fmtDate(isoDay(CFG.raiseLimitPerGroupFrom))}, CFG.raiseLimitPerGroupFrom)` : `najwyżej ${maxN} ${plPodniesienie(maxN)} na trening, po jednym z grupy (${groupNames.join(", ")})`;
   $("#signals-ready").innerHTML = ready.length ? `<div class="info ready" style="margin-bottom:12px"><span class="ic ok">▲</span><div><b>Gotowe do podniesienia</b> (od największego zapasu)` +
     `<p class="ready-note">${esc(limitNote)}.</p><ul>` +
-    ready.map(({ e, s, rpe }) => { const g = raiseGroupOf(e.name);
-      return `<li>${esc(`${short(e.name)} (czysto ×${s.streak}, ${rpe != null ? `śr. RPE ${nf(rpe, 1)}` : "bez RPE"})`)}<span class="tag">${esc(g || "bez grupy")}</span></li>`; }).join("") + `</ul></div></div>` : "";
+    ready.map(({ e, s, rpe }) => { const g = raiseGroupOf(e.name), L = routineOfName(e.name);
+      return `<li>${esc(`${short(unrout(e.name))} (czysto ×${s.streak}, ${rpe != null ? `śr. RPE ${nf(rpe, 1)}` : "bez RPE"})`)}${L ? `<span class="tag">${esc(routineLabel(L))}</span>` : ""}<span class="tag">${esc(g || "bez grupy")}</span></li>`; }).join("") + `</ul></div></div>` : "";
   $("#signals-rules").textContent =`Każdy trening oceniany względem celu obowiązującego w jego dniu. ` +
     `Czysto = co najmniej ${CFG.sets} serie robocze na jednym ciężarze, wszystkie na cel, bez upadku i z RPE najwyżej ${nf(CFG.cleanMaxRpe, 1)}. ` +
     `Podbijanie w trakcie (mniej niż ${CFG.sets} serie na najwyższym ciężarze) to trening przejściowy: nie liczy się do „czysto ×N” ani do zastoju na żadnym ciężarze i nie przerywa serii; ocena nowego ciężaru zaczyna się od kolejnego pełnego treningu. ` +
@@ -3043,6 +3096,9 @@ function renderSignals() {
     `Trening bez wzrostu sumy nie zwiększa licznika i go nie zeruje, jeśli od poprzedniego treningu tego ćwiczenia podniesiono ciężar w ćwiczeniu powiązanym (ℹ przy sygnale, lista w CFG.relatedLifts: ` +
     Object.entries(CFG.relatedLifts).map(([k, v]) => `${k} ← ${v.join(", ")}`).join("; ") + `; Chest Press (Machine) = obie maszyny, talerze i stos). ` +
     `Podniesienie w tym samym treningu liczy się tylko, gdy ćwiczenie powiązane było w nim wcześniej (kolejność z CSV, CFG.relatedOrderFrom). ` +
+    `Od cyklu 3 (${fmtDate(ROUTINE_SPLIT_FROM)}, CFG.routineSplitFrom) rutyny FBW_HARD i FBW_LIGHT mają osobne serie dla każdego ćwiczenia (nazwa z końcówką „ · Hard” / „ · Light”): osobny ciężar, ` +
+    `gotowość, zastój i budowanie powtórzeń; cel wg rutyny (Hard: złożone ${CFG.routineTargets.H.zlozone}, izolacja ${CFG.routineTargets.H.izolacja}; Light: złożone ${CFG.routineTargets.L.zlozone}, izolacja ${CFG.routineTargets.L.izolacja}, CFG.routineTargets). ` +
+    `Preacher Curl i EZ Bar Biceps Curl to osobne ćwiczenia, każde z własną serią; powiązania (zastój po podniesieniu) liczą się w obrębie tej samej rutyny. Serie sprzed cyklu 3 są historią poprzedniego cyklu (bez oceny). ` +
     `Treningi skrócone, dni oznaczone w decyzje.md jako wyjątek i maszyny nieużywane od ponad ${CFG.signalsActiveDays} dni pomijam. RPE traktuję pomocniczo. ` +
     `Ćwiczenia spoza rutyn obecnego cyklu (np. leg extension od cyklu 2) mają w tabeli tylko tag „poza rutynami” i ostatni wynik, bez sygnału, i nie trafiają do listy „gotowe”, zastojów, „do obserwacji” ani „Stanu planu”; ich historia zostaje na wykresach i w rekordach. ` +
     `Ćwiczenia z masą ciała (np. unoszenie kolan) nie mają stałego celu: suma powtórzeń z serii roboczych porównana z poprzednim treningiem tego ćwiczenia ` +
@@ -3080,7 +3136,7 @@ function renderOrder() {
     const v = variantOf(w);
     // Rutyna przypisana w decyzje.md (tytuł w Hevy jej nie wskazuje): dopisek pod nazwą.
     return `<tr><td class="nw">${esc(fmtDate(w.start))}<div class="why">${esc(w.title)}</div></td>
-      <td class="nw">${v ? "FBW_" + v + (mappedRoutine(w) ? `<div class="why">wg decyzje.md</div>` : "") : `<span class="na">–</span>`}</td>
+      <td class="nw">${v ? routineLabel(v) + (mappedRoutine(w) ? `<div class="why">wg decyzje.md</div>` : "") : `<span class="na">–</span>`}</td>
       ${c.map(x => `<td>${cell(x)}${x.note ? `<div class="why">${esc(x.note)}</div>` : ""}</td>`).join("")}</tr>`;
   };
   $("#order").className = "order stack";
@@ -3097,9 +3153,9 @@ function renderOrder() {
   }).join("");
   $("#help-order").innerHTML = `<p>Zasady kolejności i wykonania (decyzje.md):</p>
     <ul>
-      <li><b>Ćwiczenia z rutyny:</b> wszystkie ruchy z rutyny treningu (FBW_A, FBW_B, FBW_C, rozpoznawane po tytule; trening bez rozpoznanej rutyny: ruchy wspólne dla wszystkich rutyn),
+      <li><b>Ćwiczenia z rutyny:</b> wszystkie ruchy z rutyny treningu (FBW_A, FBW_B, FBW_C, od cyklu 3 FBW_HARD i FBW_LIGHT, rozpoznawane po tytule; trening bez rozpoznanej rutyny: ruchy wspólne dla wszystkich rutyn),
         według list cyklu obowiązującego w dniu treningu (${esc(CFG.cycleFrom.map((s, k) => `cykl ${k + 2} od ${fmtDate(isoDay(s))}`).join(", "))}; wcześniej cykl 1, CFG.cycleFrom).
-        Pominięcie ruchu, np. z powodu tłoku, to ℹ i liczy się jako zgodne. Zamiennik z tej samej rodziny ruchu (np. Shoulder Press (Machine Plates)) liczy się jako ten ruch; ćwiczenie spoza rutyny nie jest błędem.</li>
+        Pominięcie ruchu, np. z powodu tłoku, to ℹ i liczy się jako zgodne. Zamiennik z tej samej rodziny ruchu (np. Shoulder Press (Machine Plates)) liczy się jako ten ruch; ćwiczenie spoza rutyny nie jest błędem. Biceps zaliczają oba ćwiczenia (Preacher Curl, EZ Bar Biceps Curl). W dniu-wyjątku z decyzje.md (np. trening w domu) zamienniki z rodziny nie zaliczają ruchu: pominięte maszyny to ℹ.</li>
       <li><b>Izolacja po głównym:</b> izolacja dopiero po swoim ćwiczeniu głównym (kolejność z CSV): ${esc(Object.entries(CFG.relatedLifts).map(([k, v]) => `${k} po: ${v.join(", ")}`).join("; "))}.
         Gdy ćwiczenia głównego w treningu nie było, tej zależności nie oceniam. Reszta kolejności jest dowolna, brzuch w dowolnym miejscu.</li>
       <li><b>Rozgrzewka:</b> seria rozgrzewkowa przed leg pressem, shoulder pressem (stos i talerze) i chest pressem, a od ${esc(fmtDate(isoDay(CFG.hipThrustWarmupFrom)))} także przed hip thrustem (dozwolone dwie serie rozgrzewkowe, CFG.hipThrustWarmupFrom); przy innych ćwiczeniach jej brak nie jest błędem.</li>
@@ -3197,7 +3253,7 @@ function renderPlateaus() {
 //  - zastój w głównych (kategorie złożone): ta sama logika co w sekcji „Zastoje” (licznik od decyzji z decyzje.md, exStats),
 //  - wzrost: ostatni pełny trening wobec ostatniego pełnego treningu sprzed okna: wyższy ciężar roboczy, a gdy najnowszy trening
 //    jest od CFG.planRepsFrom, także ten sam ciężar i większa suma powtórzeń serii roboczych (x.sum); niższy ciężar nigdy nie jest wzrostem;
-//    bez ćwiczeń nowych (brak treningu sprzed okna) i z wpisem „ciezar” od początku okna (świadome zejście / powrót),
+//    bez serii bez treningu sprzed okna i z mniej niż CFG.planSeriesMinSessions pełnymi treningami; seria bez treningu sprzed okna: odniesienie = jej pierwszy pełny trening i z wpisem „ciezar” od początku okna (świadome zejście / powrót),
 //  - regularność: liczba treningów w oknie wobec progu CFG.planMinSessions (cel 3 treningi w tygodniu pn–nd).
 function planState() {
   const ws = MODEL.workouts, latest = ws[ws.length - 1].start;
@@ -3211,10 +3267,11 @@ function planState() {
   // Zastój jak w sekcji „Zastoje” (exStats: licznik od decyzji z decyzje.md po początku zastoju).
   const stalls = active.filter(({ e, s }) => COMPOUND.has(categoryOf(e.name, latest)) && s.unclean >= CFG.stallSessions).map(x => x.e.name);
   const repsRule = latest >= PLAN_REPS_FROM;
-  const compared = active.filter(({ e, s }) => s.full.some(x => x.p.date < from) &&
+  const compared = active.filter(({ e, s }) => (s.full.some(x => x.p.date < from) || s.full.length >= CFG.planSeriesMinSessions) &&
       !decisionsFor(e).some(d => d.type === "ciezar" && d.date >= from))
     .map(({ e, s }) => {
-      const ref = s.full.filter(x => x.p.date < from).pop();
+      // Seria bez treningu sprzed okna (np. nowa seria rutyny cyklu 3): odniesienie = jej pierwszy pełny trening (seria z mniej niż CFG.planSeriesMinSessions pełnymi treningami odpada wyżej).
+      const ref = s.full.filter(x => x.p.date < from).pop() || s.full[0];
       return { name: e.name, up: s.lf.kg > ref.kg || (repsRule && s.lf.kg === ref.kg && s.lf.sum > ref.sum) };
     });
   const grew = compared.filter(x => x.up).length;
@@ -3245,7 +3302,7 @@ function renderPlanState() {
       <li><b>🟠 Najpierw regularność:</b> zamiast 🟡 / 🔴, gdy w oknie jest mniej niż ${CFG.planMinSessions} treningów (CFG.planMinSessions; cel regularności: ${CFG.maxPerWeek} treningi w tygodniu pn–nd).</li>
     </ul>
     <p>Główne ćwiczenia: złożone (kategorie zlozone_maszyna i zlozone_wolne). Zastój jak w sekcji „Zastoje”: wpis w decyzje.md dla ćwiczenia (ciezar, kolejnosc, zasada, maszyna) po początku zastoju przerywa licznik, a nowy zastój liczy się od decyzji.
-      Wzrost: ostatni pełny trening wobec ostatniego pełnego treningu sprzed okna, dla aktywnych maszyn. Od ${fmtDate(PLAN_REPS_FROM)} (CFG.planRepsFrom; liczy się data najnowszego treningu) wzrost = wyższy ciężar roboczy albo ten sam ciężar i większa suma powtórzeń serii roboczych; niższy ciężar nie jest wzrostem, nawet przy większej sumie. Wcześniej tylko wyższy ciężar. Bez ćwiczeń nowych, z wpisem ciezar od początku okna, z masą ciała i spoza rutyn obecnego cyklu.</p>`;
+      Wzrost: ostatni pełny trening wobec ostatniego pełnego treningu sprzed okna (seria bez takiego treningu, np. nowa seria rutyny cyklu 3: wobec swojego pierwszego pełnego treningu; seria z mniej niż ${CFG.planSeriesMinSessions} pełnymi treningami bez oceny: 1. trening to dobór ciężaru), dla aktywnych maszyn. Od ${fmtDate(PLAN_REPS_FROM)} (CFG.planRepsFrom; liczy się data najnowszego treningu) wzrost = wyższy ciężar roboczy albo ten sam ciężar i większa suma powtórzeń serii roboczych; niższy ciężar nie jest wzrostem, nawet przy większej sumie. Wcześniej tylko wyższy ciężar. Bez ćwiczeń nowych, z wpisem ciezar od początku okna, z masą ciała i spoza rutyn obecnego cyklu.</p>`;
 }
 
 // ---------- Progres wg rodzin ruchu ----------
@@ -3267,7 +3324,7 @@ function currentMachine(f) {
   const lastOf = e => +e.cardProgress[e.cardProgress.length - 1].date;
   const slot = PLAN.find(r => !r.byName && familyOf(r.main) === f.name);
   const cands = f.list.filter(e => !variantPeriod(e.name) && !e.uncertain && e.cardProgress.length);
-  const own = slot ? cands.filter(e => e.name === slot.main || sourceOf(e.name) === slot.main) : [];
+  const own = slot ? cands.filter(e => (slot.names || [slot.main]).some(n => e.name === n || sourceOf(e.name) === n)) : [];
   const pool = own.length ? own : cands;
   return pool.length ? pool.reduce((b, e) => lastOf(e) > lastOf(b) ? e : b) : null;
 }
@@ -3299,7 +3356,9 @@ function moveFamilies() {
     map.get(f).push(e);
   }
   const fams = [...map].map(([name, list]) => ({
-    name, list: list.sort((a, b) => b.cardProgress.length - a.cardProgress.length || a.name.localeCompare(b.name)),
+    // Serie cyklu 3 (Hard, potem Light) pierwsze, żeby miały stałe kolory i nie wypadły przy limicie czterech serii na karcie; dalej wg liczby treningów.
+    name, list: list.sort((a, b) => !!routineOfName(b.name) - !!routineOfName(a.name) || (routineOfName(a.name) || "").localeCompare(routineOfName(b.name) || "") ||
+      b.cardProgress.length - a.cardProgress.length || a.name.localeCompare(b.name)),
     sessions: sum(list, e => e.cardProgress.length),
   })).sort((a, b) => b.sessions - a.sessions || a.name.localeCompare(b.name));
   return { fams, hidden };
@@ -3492,8 +3551,13 @@ function anMachines(it) {
   const list = it.kind === "reps" ? it.g.list : it.f.list;
   const withPts = list.filter(e => e.cardProgress.length);
   const lastOf = e => +e.cardProgress[e.cardProgress.length - 1].date;
-  const cur = it.kind === "reps" ? withPts.reduce((b, e) => !b || lastOf(e) > lastOf(b) ? e : b, null) : currentMachine(it.f);
-  return { cur, older: withPts.filter(e => e !== cur).sort((a, b) => lastOf(b) - lastOf(a)) };
+  // Od cyklu 3: aktualne są wszystkie serie rutyn (Hard i Light, także różne ćwiczenia ruchu, np. dwa ćwiczenia bicepsu), każda z własną linią,
+  // bez połączenia między seriami; starsze (np. z cyklu 2) jako same punkty po zaznaczeniu pola.
+  const latest = MODEL.workouts[MODEL.workouts.length - 1].start;
+  const split = it.kind === "reps" || !splitOn(latest) ? [] : withPts.filter(e => routineOfName(e.name) && !variantPeriod(e.name) && !e.uncertain)
+    .sort((a, b) => routineOfName(a.name).localeCompare(routineOfName(b.name)) || a.name.localeCompare(b.name));
+  const curs = split.length ? split : [it.kind === "reps" ? withPts.reduce((b, e) => !b || lastOf(e) > lastOf(b) ? e : b, null) : currentMachine(it.f)].filter(Boolean);
+  return { cur: curs[0] || null, curs, older: withPts.filter(e => !curs.includes(e)).sort((a, b) => lastOf(b) - lastOf(a)) };
 }
 // Początek zakresu czasu (null = całość).
 function anStart(range) {
@@ -3571,8 +3635,8 @@ function anRender() {
     inp.closest("label").classList.toggle("dis", off || lock);
   }
   $("#an-old").checked = AN.old;
-  const { cur, older } = anMachines(it);
-  const machines = [cur, ...(AN.old ? older : [])].filter(Boolean);
+  const { cur, curs, older } = anMachines(it);
+  const machines = [...curs, ...(AN.old ? older : [])];
   // Zakres bez żadnego treningu tego ćwiczenia (np. leg extension w bieżącym cyklu): pokazuję „Całość” i zaznaczam ten przycisk;
   // zapamiętany wybór zakresu (AN.range) zostaje, więc kolejne ćwiczenie wraca do niego.
   const hasIn = r => { const s0 = anStart(r); return machines.some(e => e.cardProgress.some(p => !s0 || +midnight(p.date) >= +s0)); };
@@ -3592,12 +3656,12 @@ function anRender() {
     return { name, color, shape: SHAPE(mi), dash: mi === 0 ? dash : "", axis: m === "rpe" && rpeRight ? "r" : "l", mach: e.name,
       points: pts.map(p => {
         const c = css("--series-1"), c2 = css("--series-2"), c3 = css("--series-3"), c4 = css("--series-4");
-        const rows = (mi > 0 || AN.old ? tipRow("Maszyna", e.name) : "") + (isReps
+        const rows = (machines.length > 1 ? tipRow("Maszyna", e.name) : "") + (isReps
           ? tipRow("Serie", p.reps.join(" / ")) + tipRow("Suma powtórzeń", nf(p.sum), c4) + (p.full ? "" : tipRow("Niepełny trening", `${p.reps.length} z ${p.first} ocenianych serii`))
           : tipRow("Ciężar (najcięższa seria)", `${nf(p.kg, 1)} kg × ${nf(p.reps)}`, c) + tipRow("Serie robocze", p.setsTxt) + tipRow("Suma powtórzeń", nf(p.sum), c4) + tipRow("Szac. 1RM", kg(rnd(p.e1rm)), c2)) +
           (p.rpe != null ? tipRow("Średnie RPE", nf(rnd(p.rpe), 1), c3) : "") + (p.failure ? tipRow("Do upadku", "tak") : "");
         return { d: p.date, v: m === "kg" ? p.kg : m === "e1rm" ? rnd(p.e1rm) : m === "rpe" ? rnd(p.rpe) : p.sum, note: p.note, title: p.workout.title, rows, grp: e.name,
-          solo: mi > 0 || !!p.solo, off: m === "reps" && isReps && !p.full };
+          solo: mi >= curs.length || !!p.solo, off: m === "reps" && isReps && !p.full };
       }) };
   };
   const mk = (list) => machines.flatMap((e, mi) => list.map(m => build(mi, e, m))).filter(s => s.points.length);
@@ -3605,19 +3669,16 @@ function anRender() {
   const mainSeries = mk(mainList), repsSeries = repsSep ? mk(["reps"]) : [];
   const markers = markersFor(isReps ? familyOf(it.g.list[0].name) : it.f.name, isReps ? it.g.list.map(e => e.name) : []);
 
-  // Opis i legenda.
-  const n = cur ? inWin(cur).length : 0;
-  let rangeTxt = "";
-  if (cur && n) {
-    const p = inWin(cur), a = p[0], b = p[p.length - 1];
-    rangeTxt = isReps ? `, suma ${nf(a.sum)} → ${nf(b.sum)} powt.` : `, ${nf(a.kg, 1)} → ${nf(b.kg, 1)} kg`;
-  }
-  $("#an-meta").textContent = cur ? `Aktualnie: ${cur.name} · ${n} ${plTrening(n)} w zakresie${rangeTxt}` : "Brak ćwiczenia z danymi.";
+  const metaTxt = e => {
+    const p = inWin(e), a = p[0], b = p[p.length - 1], n = p.length;
+    return `${e.name} · ${n} ${plTrening(n)} w zakresie` + (n ? (isReps ? `, suma ${nf(a.sum)} → ${nf(b.sum)} powt.` : `, ${nf(a.kg, 1)} → ${nf(b.kg, 1)} kg`) : "");
+  };
+  $("#an-meta").textContent = curs.length ? `Aktualnie: ${curs.map(metaTxt).join("; ")}` : "Brak ćwiczenia z danymi.";
   const mIcon = i => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><path d="${shapePath(SHAPE(i), 7, 7, 4)}" fill="${css("--text-secondary")}"/></svg>`;
   const axisTxt = { kg: "lewa oś, kg", e1rm: "lewa oś, kg", rpe: rpeRight ? "prawa oś, 6–10" : "oś 6–10", reps: repsSep ? "osobny wykres poniżej" : "lewa oś, powt." };
   $("#an-legend").innerHTML = AN_MEASURES.filter(([k]) => eff[k]).map(([k, name, tok, dash]) =>
     `<span>${seriesIcon("circle", css(tok), dash || false)}${esc(name)} (${axisTxt[k]})</span>`).join("") +
-    (AN.old && older.length ? machines.map((e, i) => `<span>${mIcon(i)}${esc(e.name)}${i === 0 ? " (aktualna, z linią)" : " (starsza, same punkty)"}</span>`).join("") : "");
+    (machines.length > 1 ? machines.map((e, i) => `<span>${mIcon(i)}${esc(e.name)}${i < curs.length ? " (aktualna, z linią)" : " (starsza, same punkty)"}</span>`).join("") : "");
   $("#an-reps-wrap").hidden = !repsSep;
 
   const host = $("#an-chart");
@@ -3801,7 +3862,7 @@ function renderRpe() {
       return `<div class="t">${esc(w.title)}</div>
         <div class="muted" style="margin-bottom:4px">${esc(fmtDateLong(w.start))}, ${esc(fmtTime(w.start))}</div>
         ${tipRow("Średnie RPE", nf(rpe, 1), css("--series-1"))}
-        ${tipRow("Rutyna", r ? "FBW_" + r : "—")}
+        ${tipRow("Rutyna", r ? routineLabel(r) : "—")}
         ${tipRow("Serie z RPE", nf(n) + " z " + nf(w.workingSets))}`;
     }),
   });
