@@ -2277,7 +2277,7 @@ function drawOnce(svg, key) {
 }
 // Widok analizy (`combined`): serie z `axis: "r"` leżą na prawej osi (skala `rightFixed`, np. RPE 6–10), pozostałe na lewej; `dash` = własny wzór linii
 // (ciągła / przerywana / kropkowana); punkty z `noTip` nie dodają wpisu do dymku (dymek niesie jedna seria z wszystkimi wartościami).
-function lineChart(host, { series, markers = [], height = 170, unit = "kg", yFixed = null, fmt = v => nf(v, 1), drawKey = null, rightFixed = null, rightFmt = fmt, combined = false, tickCount = 3, markNotes = true }) {
+function lineChart(host, { series, markers = [], height = 170, unit = "kg", yFixed = null, fmt = v => nf(v, 1), drawKey = null, rightFixed = null, rightFmt = fmt, combined = false, tickCount = 3, markNotes = true, tags = false }) {
   host.innerHTML = "";
   const W = host.clientWidth, H = height;
   const m = { l: 38, r: rightFixed ? 34 : 14, t: 18, b: 24 };
@@ -2367,7 +2367,29 @@ function lineChart(host, { series, markers = [], height = 170, unit = "kg", yFix
       .textContent = unit ? `${fmt(p.v)} ${unit}` : fmt(p.v);
   });
 
-  if (drawKey) drawOnce(svg, drawKey);
+  // Wartości przy punktach (`tags`, widok analizy): tylko tam, gdzie linia wchodzi na nowy poziom, i przy ostatnim treningu.
+  // Bez linii albo dla linii z surowych wartości (RPE): pierwszy, najwyższy, najniższy i ostatni. Etykieta, która by nachodziła, odpada.
+  if (tags) {
+    const line = series.find(s => s.noDots), raw = series.filter(s => !s.noDots).flatMap(s => s.points).sort((a, b) => a.d - b.d);
+    let pick = [];
+    if (line && line.levels) {
+      let prev = null;
+      for (const p of line.points) if (p.own === p.v && p.v !== prev) { pick.push(p); prev = p.v; }
+    } else if (raw.length) {
+      pick = [raw[0], raw.reduce((b, p) => p.v > b.v ? p : b), raw.reduce((b, p) => p.v < b.v ? p : b)];
+    }
+    const last = raw[raw.length - 1];
+    if (last) pick = [last, ...pick.filter(p => +p.d !== +last.d).reverse()];   // najnowsze mają pierwszeństwo
+    const boxes = [];
+    for (const p of pick) {
+      const txt = fmt(p.v), w = txt.length * 7 + 6, x = Math.min(Math.max(X(p.d), m.l + w / 2), W - w / 2), y = Y(p.v) - 12;
+      if (boxes.some(b => Math.abs(b.x - x) < (b.w + w) / 2 && Math.abs(b.y - y) < 15)) continue;
+      boxes.push({ x, y, w });
+      svgEl("text", { x, y, class: "tag-v", "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: css("--text-primary"),
+        stroke: surface, "stroke-width": 3, "paint-order": "stroke" }, svg).textContent = txt;
+    }
+  }
+
   const cross = svgEl("line", { y1: m.t, y2: H - m.b, stroke: css("--text-muted"), "stroke-width": 1, "stroke-dasharray": "3 3", visibility: "hidden" }, svg);
   const hit = svgEl("rect", { x: m.l - 10, y: 0, width: W - m.l - m.r + 20, height: H, fill: "transparent" }, svg);
   let active = null;
@@ -2664,7 +2686,7 @@ function chartSeries(m, measure, start) {
     points: idx.filter(i => (all[i].rt === "L") === isLight).map(i => ({ d: all[i].date, v: f(all[i]), note: all[i].note, title: all[i].workout.title, rows: rows(all[i]) })) });
   const series = [dots(false, color), dots(true, light)].filter(s => s.points.length);
   // Linia dla powtórzeń ćwiczenia z ciężarem byłaby zygzakiem (Hard 6, Light 15 powtórzeń), więc tam same punkty.
-  if (smooth || measure === "rpe") series.unshift({ name: "linia", color, shape: "circle", noDots: true, noLabel: true, points: idx.map(i => ({ d: all[i].date, v: vals[i], noTip: true })) });
+  if (smooth || measure === "rpe") series.unshift({ name: "linia", color, shape: "circle", noDots: true, noLabel: true, levels: smooth, points: idx.map(i => ({ d: all[i].date, v: vals[i], own: f(all[i]), noTip: true })) });
   return series;
 }
 
@@ -2815,7 +2837,7 @@ function anRender() {
   const series = chartSeries(it, measure, start);
   host.innerHTML = "";
   if (series.length) lineChart(host, { series, markers: AN.marks ? markersFor(familyOf(it.name)) : [], height: innerWidth < 700 ? 280 : 400,
-    unit: measure === "rpe" ? "" : measure === "reps" ? "powt." : "kg", fmt: v => nf(v, 1), yFixed: measure === "rpe" ? [6, 10] : null, combined: true });
+    unit: measure === "rpe" ? "" : measure === "reps" ? "powt." : "kg", fmt: v => nf(v, 1), yFixed: measure === "rpe" ? [6, 10] : null, combined: true, tags: true });
   $("#an-note").textContent = series.length ? "" : "Brak danych dla tej miary.";
   $("#an-list").innerHTML = [...pts].reverse().map(p => `<li><div><b>${esc(fmtDate(p.date))}</b>${p.rt ? `<span class="tag">${rtName(p.rt)}</span>` : ""}</div>
     <div>${esc(isReps ? p.reps.join(" / ") + " powt." : p.setsTxt)}</div>
