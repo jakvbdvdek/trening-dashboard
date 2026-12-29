@@ -6,493 +6,332 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Dashboard treningowy</title>
 <style>
-/* Wygląd (NOTATKI, „Wygląd”): granat z delikatnym gradientem, błękit jako akcent, neon tylko jako poświata akcentów
-   (aktywny link, przełącznik, fokus, przycisk, liczby KPI, linie wykresów), nigdy na zwykłym tekście. Bez filtrów rozmycia. */
+/* Wygląd (NOTATKI, „Wygląd”): grafit z jednym akcentem (limonka), płaskie karty, bez gradientów, poświat i filtrów. */
 :root {
   color-scheme: dark;
-  --page: #0d1833;                /* pasek menu (jednolity, bez przezroczystości) */
-  --page-top: #0f1c3e;            /* gradient tła strony: góra … */
-  --page-bottom: #080d1c;         /* … dół (od ok. 900 px w dół jednolity) */
-  --glow-bg: rgba(60,160,255,0.22);   /* jasna plama u góry strony; kontrast liczony w jej najjaśniejszym punkcie */
-  --head-top: #17356a;            /* gradient nagłówka (najjaśniejszy punkt) */
-  --surface: #13223f;
-  --surface-2: #1a2d50;
-  --tip: #182b4d;                 /* tło dymka */
-  --text-primary: #f2f7ff;
-  --text-secondary: #c8d4ea;
-  --text-muted: #a3b4cf;          /* ≥ 4.5:1 na wszystkich tłach (gradient strony i nagłówka, karty, dymek) */
-  --grid: #2a3d63;                /* linie siatki: dekoracyjne, wartości są w etykietach osi */
-  --axis: #7a8db2;                /* linia bazowa osi: ≥ 3:1 na kartach */
-  --border: rgba(120,190,255,0.14);   /* ramki dekoracyjne */
-  --edge-a: rgba(90,200,255,0.70);    /* krawędź kart: gradient błękit → fiolet (dekoracyjna) */
-  --edge-b: rgba(160,120,255,0.18);
-  --control-border: #8195ba;      /* ramki kontrolek: ≥ 3:1 na stronie i kartach */
-  --focus: #9be2ff;               /* obrys fokusu klawiatury: ≥ 3:1 na wszystkich tłach */
-  --accent: #45c2ff;              /* błękit: aktywny link, aktywny przełącznik */
-  --accent-ink: #03101f;          /* tekst na błękicie */
-  --glow: rgba(70,195,255,0.55);  /* poświata akcentów (cień, nie filtr) */
-  --glow-soft: rgba(70,195,255,0.22);
-  --glow-r: 16px;
-  --num: #8fe0ff;                 /* liczby KPI: gradient błękitu (oba końce ≥ 4.5:1 na karcie) */
-  --num-2: #5aa8ff;
-  --series-1: #45c2ff;            /* serie: różne barwy + kształt punktu (koło, kwadrat, trójkąt, romb) */
-  --series-2: #c58fff;
-  --series-3: #40e0c8;
-  --series-4: #f5c85f;
-  --good: #4fe39a;                /* kolory znaczeniowe: wyraźnie inne barwy niż błękit, zawsze z ikoną */
+  --page: #0f1115;
+  --surface: #171a21;
+  --surface-2: #1f232c;
+  --tip: #1f232c;
+  --text-primary: #f1f3f6;
+  --text-secondary: #c3c9d4;
+  --text-muted: #949cab;
+  --grid: #2b303b;                /* linie siatki i krawędzie: dekoracyjne */
+  --axis: #6b7384;                /* linia bazowa osi: ≥ 3:1 na kartach */
+  --control-border: #6b7384;      /* ramki kontrolek: ≥ 3:1 na stronie i kartach */
+  --focus: #ffffff;
+  --accent: #c6f24e;              /* aktywna zakładka i przełącznik, linia wykresu */
+  --accent-ink: #12160a;
+  --series-1: #c6f24e;            /* linia i punkty Hard */
+  --series-2: #b9a2ff;            /* punkty Light (puste) */
   --warning: #ffc857;
   --critical: #ff8d96;
   --warning-bg: rgba(255,200,87,0.12);
-  --radius: 12px;
-  --t-fast: 200ms;                /* przejścia: 150–400 ms */
-  --t-slow: 400ms;                /* liczenie KPI, rysowanie linii */
+  --radius: 10px;
+  --t-fast: 200ms;
+  --t-slow: 400ms;                /* rysowanie linii */
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
-body {
-  background: radial-gradient(1200px 420px at 15% -80px, var(--glow-bg), transparent 70%),
-    linear-gradient(180deg, var(--page-top) 0, var(--page-bottom) 900px) no-repeat, var(--page-bottom);
-  color: var(--text-primary);
-  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-  -webkit-text-size-adjust: 100%;
-}
-.wrap { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
-header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin: -24px -16px 24px; padding: 24px 16px 18px;
-  border-radius: 0 0 16px 16px; background: linear-gradient(180deg, var(--head-top), transparent); }
-@media (max-width: 480px) { header.top { margin: -16px -12px 16px; padding: 16px 12px 14px; } }
-h1 { font-size: 28px; line-height: 1.2; margin: 0 0 4px; font-weight: 650; letter-spacing: -0.01em; }
-h2 { font-size: 19px; margin: 0; font-weight: 600; }
-.sub { color: var(--text-secondary); margin: 0; }
-.sub.small { font-size: 14px; }
-.muted { color: var(--text-muted); }
-/* Widoczny fokus przy nawigacji klawiaturą. */
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; box-shadow: 0 0 var(--glow-r) var(--glow-soft); }
-.btn {
-  display: inline-flex; align-items: center; gap: 8px; cursor: pointer; min-height: 44px; color: var(--text-primary);
-  border: 1px solid transparent; background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, linear-gradient(135deg, var(--accent), var(--control-border)) border-box;
-  border-radius: 8px; padding: 8px 16px; font: inherit; transition: box-shadow var(--t-fast) ease, transform 150ms ease;
-}
-.btn:hover { box-shadow: 0 0 var(--glow-r) var(--glow); }
-.btn:active { transform: translateY(1px); }
-.btn:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 var(--glow-r) var(--glow-soft); }
+body { background: var(--page); color: var(--text-primary); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%; }
+.wrap { max-width: 1560px; margin: 0 auto; padding: 24px 24px 48px; }
+@media (max-width: 700px) { .wrap { padding: 16px 12px 40px; } }
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0; font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 18px; margin: 0; font-weight: 600; }
+.sub { color: var(--text-muted); margin: 0; font-size: 14px; }
+.muted, .dim { color: var(--text-muted); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.btn { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; min-height: 44px; color: var(--text-primary); background: var(--surface-2);
+  border: 1px solid var(--control-border); border-radius: 8px; padding: 8px 14px; font: inherit; font-size: 15px; }
+.btn:hover { border-color: var(--text-secondary); }
+.btn:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* Pole pliku ukryte wizualnie, ale dostępne z klawiatury i czytnika ekranu. */
 .btn input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 #error { color: var(--critical); margin: 0 0 16px; }
 
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }
-/* Karty: krawędź z gradientem (dwie warstwy tła: wypełnienie + krawędź), bez filtrów. */
-.kpi, section.card { border: 1px solid transparent; border-radius: var(--radius);
-  background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(135deg, var(--edge-a), var(--edge-b)) border-box; }
-.kpi { padding: 14px 16px; transition: transform var(--t-fast) ease, box-shadow var(--t-fast) ease; }
-.kpi .label { color: var(--text-secondary); font-size: 14px; }
-/* Kluczowe liczby: gradient błękitu (oba końce ≥ 4.5:1 na karcie). */
-.kpi .value { font-size: 26px; font-weight: 700; line-height: 1.25; margin-top: 2px; font-variant-numeric: tabular-nums;
-  background: linear-gradient(90deg, var(--num), var(--num-2)); -webkit-background-clip: text; background-clip: text; color: var(--num); -webkit-text-fill-color: transparent; }
-.kpi .note { color: var(--text-muted); font-size: 14px; }
-/* Delikatne uniesienie kart przy najechaniu (tylko urządzenia z myszą). */
-@media (hover: hover) {
-  .kpi:hover, .mini:hover, .nc:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,0.35), 0 0 var(--glow-r) var(--glow-soft); }
-}
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 700px) { .kpis { grid-template-columns: 1fr 1fr; gap: 8px; } }
+.kpi, section.card { background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius); }
+.kpi { padding: 12px 16px; min-width: 0; }
+.kpi .label { color: var(--text-muted); font-size: 14px; }
+.kpi .value { font-size: 28px; font-weight: 700; line-height: 1.25; }
+.kpi .note { color: var(--text-secondary); font-size: 14px; }
 
-section.card { padding: 18px 18px 14px; margin-bottom: 16px; min-width: 0; }
+/* Zakładki widoków: przyklejone u góry, trzy równe. */
+nav.jump { position: sticky; top: 0; z-index: 5; background: var(--page); border-bottom: 1px solid var(--grid); margin-bottom: 16px; padding: 4px 0; }
+nav.jump ul { display: grid; grid-template-columns: repeat(3, minmax(0, 160px)); gap: 4px; list-style: none; margin: 0; padding: 0; }
+@media (max-width: 700px) { nav.jump ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+nav.jump a { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 8px; color: var(--text-secondary); text-decoration: none; font-weight: 600; }
+nav.jump a:hover { background: var(--surface-2); color: var(--text-primary); }
+nav.jump a[aria-current="true"] { background: var(--accent); color: var(--accent-ink); }
+
+section.card { padding: 16px; margin-bottom: 16px; min-width: 0; }
 .card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
-.card-head p { margin: 2px 0 0; color: var(--text-secondary); font-size: 15px; }
-@media (max-width: 480px) { section.card { padding: 14px 12px 10px; } .wrap { padding: 16px 12px 40px; } }
-.row2 { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; }
-.row2 > section { margin-bottom: 0; }
-.row2 + * { margin-top: 16px; }
-.row2.even { grid-template-columns: 1fr 1fr; }
-.row2 + .card { margin-top: 16px; }
+.card-head p { margin: 2px 0 0; color: var(--text-muted); font-size: 14px; }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.row2 > section.card { display: flex; flex-direction: column; margin-bottom: 0; }
+.row2 > section.card > .chart { margin-top: auto; }
 .row2.tri { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 1100px) { .row2.tri { grid-template-columns: 1fr; } }
-@media (max-width: 860px) { .row2, .row2.even { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .row2, .row2.tri { grid-template-columns: minmax(0, 1fr); } }
+
+/* Karty ćwiczeń */
+.lead-note { color: var(--text-muted); font-size: 14px; margin: 0 0 8px; max-width: 80ch; }
+h3.group { font-size: 20px; font-weight: 600; margin: 24px 0 10px; }
+.multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+.mini { background: var(--surface); border: 1px solid var(--grid); border-radius: var(--radius); padding: 14px 14px 12px; min-width: 0; display: flex; flex-direction: column; }
+.mini.clickable { cursor: pointer; }
+.mini.clickable:hover { border-color: var(--control-border); }
+.mini h3 { margin: 0; font-size: 16px; line-height: 1.35; }
+button.an-open { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; min-height: 44px; font-weight: 600; }
+button.an-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+button.an-open.link { display: inline-flex; min-height: 32px; text-decoration: underline; text-decoration-color: var(--control-border); text-underline-offset: 3px; }
+.meta.big { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; color: var(--text-muted); font-size: 14px; line-height: 1.35; }
+.meta.big > span:last-child { text-align: right; }
+.meta .val { font-size: 32px; font-weight: 700; line-height: 1.1; color: var(--text-primary); letter-spacing: -0.02em; }
+.meta .val small { font-size: 16px; font-weight: 500; color: var(--text-muted); }
+.mini > .chart { margin: 8px 0 8px; }
+.meta.last { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--text-muted); margin-top: auto; border-top: 1px solid var(--grid); padding-top: 8px; }
+.meta.last b { color: var(--text-secondary); font-weight: 600; }
+.one { min-height: 140px; display: flex; align-items: center; justify-content: center; margin: 0; }
+i.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--series-1); margin-right: 6px; }
+i.dot.l { background: none; border: 2px solid var(--series-2); }
+i.ln { display: inline-block; width: 18px; height: 3px; background: var(--series-1); vertical-align: middle; margin-right: 6px; }
+.only-once { margin-top: 16px; color: var(--text-muted); font-size: 14px; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--text-secondary); font-size: 14px; align-items: center; }
-.legend .sw { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
 .legend .ring { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--text-secondary); vertical-align: middle; margin-right: 6px; }
 
-/* Analiza ćwiczenia: panel na pełną szerokość (telefon: pełny ekran), pod dymkiem (#tip z-index 10) i nad menu (5). Kolory z tokenów. */
-.mini.clickable { cursor: pointer; }
-.mini .an-open { margin-top: 8px; width: 100%; justify-content: center; }
-.an { position: fixed; inset: 0; z-index: 8; background: rgba(4,8,20,0.78); overflow-y: auto; overscroll-behavior: contain; }
-.an[hidden] { display: none; }
-.an-panel { max-width: 1200px; margin: 16px auto; min-height: calc(100% - 32px); padding: 16px 20px 28px; background: var(--surface); border: 1px solid var(--control-border); border-radius: 14px; }
-@media (max-width: 1232px) { .an-panel { margin: 16px; } }
+/* Analiza ćwiczenia: panel na szerokość strony (telefon: pełny ekran), pod dymkiem (#tip z-index 10) i nad zakładkami (5). */
+.an { position: fixed; inset: 0; z-index: 8; background: rgba(0,0,0,0.75); overflow-y: auto; overscroll-behavior: contain; }
+.an-panel { max-width: 1400px; margin: 24px auto; min-height: calc(100% - 48px); padding: 16px 24px 28px; background: var(--surface); border: 1px solid var(--grid); border-radius: 14px; }
+@media (max-width: 1440px) { .an-panel { margin: 16px; } }
 @media (max-width: 700px) { .an-panel { margin: 0; min-height: 100%; border: 0; border-radius: 0; padding: 12px 12px 28px; } }
 .an-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.an-head h2 { font-size: 20px; }
-.an-head h2:focus, .an-head h2:focus-visible { outline: none; box-shadow: none; }
-.an-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; margin-bottom: 8px; }
-.an-field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--text-secondary); min-width: min(100%, 260px); }
-.an-field select { min-height: 44px; background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--control-border); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 16px; }
-.an-group { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; align-items: center; }
-fieldset.an-group, div.an-group { min-width: 0; }
-.an-group legend, .an-label { flex-basis: 100%; font-size: 14px; color: var(--text-secondary); padding: 0; margin-bottom: 0; }
-.an-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 12px; background: var(--surface-2); border: 1px solid var(--control-border); border-radius: 8px; color: var(--text-primary); font-size: 15px; cursor: pointer; }
+.an-head h2 { font-size: 22px; line-height: 1.25; }
+.an-head h2:focus, .an-head h2:focus-visible { outline: none; }
+.an-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 12px; }
+.an-field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--text-muted); min-width: min(100%, 320px); }
+.an-field select, .rec-sort select { min-height: 48px; background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--control-border); border-radius: 8px; padding: 8px 10px; font: inherit; }
+.an-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px 0 12px; border: 1px solid var(--control-border); border-radius: 8px; font-size: 15px; cursor: pointer; }
 .an-chip input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
-.an-chip:has(input:checked) { border-color: var(--accent); }
 .an-chip:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
-.an-chip.dis { color: var(--text-muted); cursor: default; }
-.an-meta { margin: 8px 0 6px; font-size: 16px; font-weight: 600; }
-.an-h3 { font-size: 15px; font-weight: 600; margin: 14px 0 0; }
-#an .chart { margin-top: 8px; }
-#an-range { flex-wrap: wrap; }
-#an-range button { flex: 1 1 auto; }
-.multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; }
-/* Karta wykresu: wykres przypięty do dołu karty, więc w jednym rzędzie wykresy są wyrównane mimo różnej długości legend. */
-.mini { background: var(--surface-2); border-radius: 10px; padding: 12px 12px 6px; min-width: 0; display: flex; flex-direction: column;
-  transition: transform var(--t-fast) ease, box-shadow var(--t-fast) ease; }
-.mini > .chart { margin-top: auto; padding-top: 6px; }
-.row2 > section.card { display: flex; flex-direction: column; }
-.row2 > section.card > .chart { margin-top: auto; }
-.mini h3 { font-size: 16px; font-weight: 600; margin: 0; }
-.mini .meta { display: flex; justify-content: space-between; gap: 8px; color: var(--text-muted); font-size: 14px; margin: 2px 0 4px; }
-.mini .meta svg { vertical-align: middle; margin-right: 6px; flex: none; }
-.delta-up { color: var(--good); font-weight: 600; }
+.an-meta { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+#an-chart { margin-top: 8px; }
+.an-list { list-style: none; margin: 16px 0 0; padding: 0; font-size: 15px; }
+.an-list li { display: grid; grid-template-columns: 150px minmax(0, 1fr) 190px; gap: 2px 16px; padding: 8px 0; border-top: 1px solid var(--grid); }
+.an-list .n { grid-column: 2 / -1; color: var(--text-muted); font-style: italic; }
+@media (max-width: 700px) { .an-list li { grid-template-columns: minmax(0, 1fr) auto; } .an-list li > :nth-child(2) { grid-column: 1 / -1; order: 1; } .an-list .n { grid-column: 1 / -1; order: 2; } }
+
+.seg { display: inline-flex; max-width: 100%; background: var(--surface-2); border: 1px solid var(--control-border); border-radius: 8px; padding: 2px; }
+.seg button { background: none; border: 0; color: var(--text-secondary); font: inherit; font-size: 15px; min-height: 44px; min-width: 44px; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+.seg button:hover { color: var(--text-primary); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+@media (max-width: 700px) { .an-controls .seg { display: flex; width: 100%; } .an-controls .seg button { flex: 1 1 auto; padding: 8px 4px; font-size: 14px; } .an-field { width: 100%; } }
+
 .chart { width: 100%; position: relative; }
 .chart svg { display: block; width: 100%; overflow: visible; }
 .chart text { font-family: inherit; font-variant-numeric: tabular-nums; }
-.only-once { margin-top: 12px; color: var(--text-muted); font-size: 15px; }
 
 /* Tabele: przewijanie wewnątrz kontenera (strona nie przewija się w poziomie). */
-.table-wrap { overflow-x: auto; margin: 0 -18px; padding: 0 18px; }
-@media (max-width: 480px) { .table-wrap { margin: 0 -12px; padding: 0 12px; } }
-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 760px; }
-th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-th { color: var(--text-secondary); font-weight: 600; font-size: 14px; user-select: none; position: sticky; top: 0; background: var(--surface); }
-th .arrow { color: var(--text-muted); margin-left: 4px; font-size: 12px; }
-/* Sortowanie: cały nagłówek to przycisk (klawiatura, cel ≥ 44 px wysokości). */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--grid); }
+th { color: var(--text-muted); font-weight: 600; font-size: 14px; user-select: none; }
+th .arrow { margin-left: 4px; font-size: 12px; }
 th.sortable { padding: 0; }
 th.sortable button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 4px; width: 100%; min-height: 44px; padding: 9px 10px; cursor: pointer; }
 th.sortable.num button { justify-content: flex-end; }
 th.sortable button:hover { color: var(--text-primary); }
 th.sortable button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 td.num, th.num { text-align: right; }
+td { vertical-align: top; }
+td.nw { white-space: nowrap; }
 tbody tr:hover td { background: var(--surface-2); }
-.vnote { display: block; font-size: 13px; font-weight: 400; line-height: 1.3; color: var(--text-muted); }   /* dopisek wariantu pod nazwą ćwiczenia w rekordach */
-.tag { display: inline-block; font-size: 13px; color: var(--text-muted); border: 1px solid var(--control-border); border-radius: 999px; padding: 0 7px; margin-left: 6px; }
-.dim { color: var(--text-muted); }
-/* Pierwsza kolumna widoczna przy przewijaniu tabeli w poziomie. */
-table.sticky-first th:first-child, table.sticky-first td:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--grid); }
-table.sticky-first tbody tr:hover td:first-child { background: var(--surface-2); }
-
-.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--control-border); border-radius: 8px; padding: 2px; }
-.seg button { background: none; border: 0; color: var(--text-secondary); font: inherit; font-size: 15px; min-height: 44px; min-width: 44px; padding: 8px 14px; border-radius: 6px; cursor: pointer;
-  transition: background-color var(--t-fast) ease, color var(--t-fast) ease, box-shadow var(--t-fast) ease; }
-.seg button:hover { color: var(--text-primary); }
-.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; box-shadow: 0 0 var(--glow-r) var(--glow); }
-
-table.last td { white-space: normal; vertical-align: top; }
-table.last td.nw { white-space: nowrap; }
+.vnote { display: block; font-size: 13px; color: var(--text-muted); }
+.tag { display: inline-block; font-size: 13px; color: var(--text-muted); border: 1px solid var(--control-border); border-radius: 999px; padding: 0 7px; margin-left: 8px; }
 table.last .why { color: var(--text-muted); font-size: 14px; }
-table.last td:nth-child(1) { min-width: 200px; }
-table.last td:nth-child(3) { min-width: 180px; }
-table.last td:nth-child(5) { min-width: 150px; }
-/* Wąski ekran: tabele jako karty (etykieta kolumny przy każdej wartości). */
+/* Wąski ekran: tabele jako zwarte bloki (tytuł, pod nim wartości w dwóch kolumnach). */
 @media (max-width: 700px) {
-  table.stack { min-width: 0; }
   table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: auto; }
-  table.stack tr { border-bottom: 1px solid var(--control-border); padding: 8px 0; }
-  table.stack td { border: 0; padding: 3px 0; min-width: 0 !important; white-space: normal !important; }
-  table.stack td[data-label]:not(.lead)::before { content: attr(data-label); display: block; color: var(--text-muted); font-size: 13px; font-weight: 600; }
-  table.stack td:empty { display: none; }
-  table.stack td.lead { font-size: 17px; }
-  /* „Ostatnie wyniki” na telefonie: tytuł i serie na całą szerokość, data z RPE oraz zmiana z liczbą treningów w parach (krótsza karta). */
-  table.last.stack tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; }
-  table.last.stack td:nth-child(1), table.last.stack td:nth-child(3) { grid-column: 1 / -1; }
-  table.last.stack td:nth-child(3) { order: 1; }
-  table.last.stack td:nth-child(2) { order: 2; }
-  table.last.stack td:nth-child(4) { order: 3; }
-  table.last.stack td:nth-child(5) { order: 4; }
-  table.last.stack td:nth-child(6) { order: 5; }
+  table.stack, table.stack tbody { display: block; }
+  table.stack tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; border-bottom: 1px solid var(--control-border); padding: 10px 0; }
+  table.stack td { display: block; border: 0; padding: 2px 0; text-align: left; }
+  table.stack td.lead { grid-column: 1 / -1; font-weight: 600; }
+  table.stack td[data-label]:not(.lead)::before { content: attr(data-label); display: block; color: var(--text-muted); font-size: 13px; }
+  table.last.stack td:nth-child(2) { grid-column: 1 / -1; }
+  table.last.stack td:nth-child(2)::before { display: none; }
   table.stack tbody tr:hover td { background: none; }
-  /* Rekordy jako karty: nazwa ćwiczenia na górze, pod nią wartości „etykieta … wartość”. */
-  table.stack.sticky-first td:first-child { position: static; box-shadow: none; }
-  table.rec.stack tr { display: flex; flex-direction: column; }
-  table.rec.stack td { display: flex; justify-content: space-between; gap: 12px; text-align: right; }
-  table.rec.stack td.lead { order: -1; display: block; text-align: left; font-weight: 600; }
-  table.rec.stack td[data-label]:not(.lead)::before { display: inline; font-size: 14px; font-weight: 500; text-align: left; }
 }
-/* Sortowanie rekordów na wąskim ekranie (nagłówki tabeli są wtedy ukryte). */
 .rec-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 15px; color: var(--text-secondary); }
-.rec-sort select { min-height: 44px; background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--control-border); border-radius: 8px; padding: 8px 10px; font: inherit; flex: 1; min-width: 0; }
+.rec-sort select { flex: 1; min-width: 0; }
 @media (min-width: 701px) { .rec-sort { display: none; } }
 
-
-.warn { display: flex; gap: 10px; align-items: flex-start; border-radius: 8px; padding: 9px 12px; margin-bottom: 8px; font-size: 15px; }
-.warn { background: var(--warning-bg); border: 1px solid rgba(255,200,87,0.6); }
+.warn { display: flex; gap: 10px; align-items: flex-start; border-radius: 8px; padding: 9px 12px; margin-bottom: 8px; font-size: 15px; background: var(--warning-bg); border: 1px solid rgba(255,200,87,0.6); }
 .warn .ic { color: var(--warning); font-weight: 700; }
-/* Wewnętrzny panel na pełną szerokość karty. */
-.muscle-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 14px; }
-.muscle-row > .panel { min-width: 0; background: var(--surface-2); border-radius: 10px; padding: 12px 14px; }
-.panel .table-wrap { margin: 0; padding: 0; }
-.panel .note { color: var(--text-muted); font-size: 14px; margin-top: 8px; }
-.panel th { background: var(--surface-2); }
-.panel table.heat td.hc { border-color: var(--surface-2); }
-.panel table.sticky-first th:first-child, .panel table.sticky-first td:first-child,
-.panel table.heat.sticky-first tbody tr:hover td:first-child { background: var(--surface-2); }
-h4 { font-size: 15px; font-weight: 600; color: var(--text-secondary); margin: 0 0 8px; }
-table.heat { min-width: 0; width: auto; }
-#muscle-heat { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }   /* pełna szerokość karty, tygodnie po równo; min-width ze skryptu (HEAT_COL); separate: każda komórka maluje własne krawędzie, więc przypięta kolumna przykrywa znacznik */
-#muscle-heat td.hc { border-width: 1px; }
-table.heat th.empty { padding: 4px 0; }
-table.heat td.hc.empty { background: none; }
-/* Cienki nagłówek grupy wierszy (Pchanie, Ciągnięcie …). */
-table.heat tr.grp th, table.heat tr.grp td { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;
-  padding: 12px 0 3px; border-bottom: 1px solid var(--grid); }
-/* Znacznik zmiany planu nad tabelą (jak na wykresach progresu): przerywana linia i romb w --text-secondary; przypięta kolumna go przykrywa. */
+
+/* Serie na grupę mięśniową */
+.note { font-size: 14px; margin-top: 8px; }
+table.heat { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
 .heat-box { position: relative; padding-right: 8px; overflow: clip; }   /* miejsce na romb przy prawej krawędzi; clip (nie hidden), żeby przypięta kolumna działała */
+table.heat th { font-weight: 500; font-size: 13px; text-align: center; padding: 4px; }
+table.heat th.rl, table.heat td.rl { text-align: left; color: var(--text-secondary); font-size: 14px; padding: 4px 10px 4px 0; border-bottom: 0; }
+table.heat td.hc { height: 30px; text-align: center; vertical-align: middle; padding: 0; border: 2px solid var(--surface); border-radius: 6px; font-size: 14px; font-weight: 600; }
+table.heat td.hc.empty { background: none; }
+table.heat th.empty { padding: 4px 0; }
+table.heat tr.grp th, table.heat tr.grp td { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; padding: 12px 0 3px; border-bottom: 1px solid var(--grid); text-align: left; }
+table.heat tbody tr:hover td { background: inherit; }
+table.sticky-first th:first-child, table.sticky-first td:first-child { position: sticky; left: 0; z-index: 2; background: var(--surface); }
 .cyc-mark { position: absolute; top: 2px; bottom: 0; width: 0; border-left: 1px dashed var(--text-secondary); opacity: 0.8; pointer-events: none; z-index: 0; margin-left: -0.5px; }
 .cyc-dia { position: absolute; top: -2px; left: -12px; width: 24px; height: 24px; pointer-events: auto; cursor: default; }
 .cyc-dia::before, .cyc-key::before { content: ""; position: absolute; left: 8px; top: 0; width: 8px; height: 8px; background: var(--text-secondary); transform: rotate(45deg); }
-.cyc-key { position: relative; display: inline-block; width: 24px; height: 10px; vertical-align: -1px; border-left: 0; margin-right: 2px; }
+.cyc-key { position: relative; display: inline-block; width: 24px; height: 10px; vertical-align: -1px; margin-right: 2px; }
 .cyc-key::before { left: 6px; top: 1px; }
-table.heat.sticky-first th:first-child, table.heat.sticky-first td:first-child { z-index: 2; }
-table.heat tbody:first-of-type tr.grp th, table.heat tbody:first-of-type tr.grp td { padding-top: 4px; }
-table.heat th { cursor: default; position: static; font-weight: 500; font-size: 13px; color: var(--text-muted); text-align: center; padding: 4px; }
-table.heat th.rl, table.heat td.rl { text-align: left; color: var(--text-secondary); font-size: 14px; padding: 4px 10px 4px 0; border-bottom: 0; }
-table.heat td.hc { height: 30px; text-align: center; padding: 0; border: 2px solid var(--surface); border-radius: 6px; font-size: 14px; font-weight: 600; }
-table.heat tbody tr:hover td { background: inherit; }
-table.heat.sticky-first tbody tr:hover td:first-child { background: var(--surface); }
-details { margin-top: 14px; }
-details summary { cursor: pointer; color: var(--text-secondary); font-size: 15px; display: flex; align-items: center; gap: 6px; min-height: 44px; }
-details summary::before { content: "▸"; }
-details[open] summary::before { content: "▾"; }
-details summary::-webkit-details-marker { display: none; }
-details summary { list-style: none; }
-.map-list { columns: 2 260px; font-size: 15px; color: var(--text-secondary); margin-top: 8px; }
-.map-list div { break-inside: avoid; padding: 1px 0; }
+.map-list { columns: 2 320px; font-size: 14px; color: var(--text-secondary); margin-top: 8px; }
+.map-list div { break-inside: avoid; padding: 2px 0; }
 
-.cal-row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+.cal-row { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
 .cal-scroll { max-width: 100%; overflow-x: auto; }
 .cal { display: grid; gap: 3px; font-size: 13px; color: var(--text-muted); }
 .cal .ml { white-space: nowrap; overflow: visible; }
 .cal .dl { line-height: 26px; padding-right: 4px; }
-.cal .cd { width: 26px; height: 26px; border-radius: 4px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.cal .cd.w { font-weight: 700; cursor: default; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.55); }
+.cal .cd { width: 26px; height: 26px; border-radius: 4px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text-muted); }
+.cal .cd.w { font-weight: 700; cursor: default; }
 .cal .cd.future { background: transparent; border: 1px dashed var(--grid); color: transparent; }
 .cal-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 14px; color: var(--text-muted); margin-top: 10px; }
 .cal-legend i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
 .cal-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px 24px; flex: 1; min-width: min(100%, 300px); }
-.stat .label { color: var(--text-secondary); font-size: 14px; }
+.stat .label { color: var(--text-muted); font-size: 14px; }
 .stat .value { font-size: 19px; font-weight: 650; line-height: 1.3; }
-.stat .note { color: var(--text-muted); font-size: 14px; }
+.stat .note { color: var(--text-muted); font-size: 14px; margin: 0; }
 
-footer { color: var(--text-muted); font-size: 14px; margin-top: 20px; }
-
-/* Menu skoków do sekcji: przyklejone u góry, jeden pasek przewijany w poziomie (strona nie przewija się w poziomie).
-   scroll-padding-top = wysokość menu (--nav-h, mierzona w skrypcie), więc menu nie zasłania nagłówka po skoku. */
-html { scroll-padding-top: calc(var(--nav-h, 56px) + 12px); }
-@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-/* Ograniczony ruch: wszystkie przejścia i animacje wyłączone (liczenie KPI i rysowanie linii wyłącza skrypt, REDUCED). */
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
-/* Tryb wysokiego kontrastu: liczby KPI zwykłym kolorem zamiast gradientu. */
-@media (forced-colors: active) { .kpi .value { background: none; -webkit-text-fill-color: currentColor; } }
-/* Rysowanie linii wykresu przy pierwszym pokazaniu. */
-.draw { transition: stroke-dashoffset var(--t-slow) ease-out; }
-nav.jump { position: sticky; top: 0; z-index: 5; background: var(--page); margin: 0 -16px 16px; padding: 2px 12px; border-bottom: 1px solid var(--grid); box-shadow: 0 1px 0 var(--border), 0 8px 18px rgba(0,0,0,0.25); }
-nav.jump ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 4px; overflow-x: auto; scrollbar-width: thin; }
-nav.jump li { flex: none; }
-nav.jump a { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 8px; color: var(--text-secondary); text-decoration: none; white-space: nowrap; font-size: 15px;
-  transition: background-color var(--t-fast) ease, color var(--t-fast) ease, box-shadow var(--t-fast) ease; }
-nav.jump a:hover { color: var(--text-primary); background: var(--surface-2); }
-nav.jump a[aria-current="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; box-shadow: 0 0 var(--glow-r) var(--glow); }
-@media (max-width: 480px) { nav.jump { margin: 0 -12px 12px; padding: 2px 8px; } }
-
-/* Rozwijane elementy (Jak to czytać?, Rzadkie ćwiczenia): przycisk z aria-expanded, cel ≥ 44 px. */
-.disc { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; border-radius: 4px;
-  color: var(--text-secondary); font-size: 15px; cursor: pointer; }
+footer { color: var(--text-muted); font-size: 13px; margin-top: 24px; }
+.disc { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; border-radius: 4px; color: var(--text-secondary); font-size: 15px; cursor: pointer; }
 .disc::before { content: "▸" / ""; }
 .disc[aria-expanded="true"]::before { content: "▾" / ""; }
 .disc:hover { color: var(--text-primary); text-decoration: underline; }
 .disc:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.card-head .disc { margin: 2px 0 -8px -4px; }
-.help { background: var(--surface-2); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; color: var(--text-secondary); font-size: 15px; }
+#extra { margin-top: 12px; }
+.help { background: var(--surface-2); border-radius: 8px; padding: 10px 14px; margin: 0 0 12px; color: var(--text-secondary); font-size: 15px; }
 .help p { margin: 0 0 6px; }
-.help p:last-child { margin-bottom: 0; }
-.help ul { margin: 0 0 6px; padding-left: 18px; }
-.help b { color: var(--text-primary); font-weight: 600; }
-.more { margin-top: 12px; }
 .vh { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .rare-note { color: var(--text-muted); font-size: 14px; margin: 4px 0 8px; }
 
-#tip {
-  position: fixed; z-index: 10; pointer-events: none; max-width: min(300px, calc(100vw - 16px));
-  background: var(--tip); color: var(--text-primary); border: 1px solid var(--control-border);
-  border-radius: 8px; padding: 8px 10px; font-size: 14px; line-height: 1.45;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.5);
-}
+#tip { position: fixed; z-index: 10; pointer-events: none; max-width: min(300px, calc(100vw - 16px)); background: var(--tip); color: var(--text-primary);
+  border: 1px solid var(--control-border); border-radius: 8px; padding: 8px 10px; font-size: 14px; line-height: 1.45; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
 #tip .t { font-weight: 600; margin-bottom: 2px; }
 #tip .r { display: flex; justify-content: space-between; gap: 16px; color: var(--text-secondary); }
-#tip .r b { color: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+#tip .r b { color: var(--text-primary); font-weight: 600; text-align: right; }
 #tip .sw { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
 #tip .n { margin-top: 6px; color: var(--text-secondary); font-style: italic; white-space: normal; }
+
+.draw { transition: stroke-dashoffset var(--t-slow) ease-out; }
+html { scroll-padding-top: calc(var(--nav-h, 56px) + 12px); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div>
-      <h1>Dashboard treningowy</h1>
+      <h1>Trening</h1>
       <p class="sub" id="range"></p>
     </div>
     <label class="btn" title="Wybierz nowszy eksport z Hevy (CSV)">
-      Wczytaj nowy eksport CSV
+      Wczytaj CSV
       <input type="file" id="file" accept=".csv,text/csv">
     </label>
   </header>
   <p id="error" hidden></p>
 
-  <nav class="jump" aria-label="Sekcje">
+  <div class="kpis" id="kpis"></div>
+
+  <nav class="jump" aria-label="Widoki">
     <ul>
-      <li><a href="#ostatnie">Ostatnie wyniki</a></li>
-      <li><a href="#progres">Progres</a></li>
-      <li><a href="#tygodnie">Tygodnie</a></li>
-      <li><a href="#objetosc">Objętość</a></li>
-      <li><a href="#miesnie">Grupy mięśniowe</a></li>
-      <li><a href="#czas">Czas i gęstość</a></li>
-      <li><a href="#kalendarz">Kalendarz</a></li>
-      <li><a href="#rekordy">Rekordy</a></li>
+      <li><a href="#progres" aria-current="true">Progres</a></li>
+      <li><a href="#trening">Trening</a></li>
+      <li><a href="#historia">Historia</a></li>
     </ul>
   </nav>
 
-  <div class="kpis" id="kpis"></div>
-
-  <section class="card" id="ostatnie">
-    <div class="card-head">
-      <div>
-        <h2>Ostatnie wyniki</h2>
-        <p>Ostatni trening każdego ćwiczenia i zmiana względem poprzedniego. Same dane, bez ocen.</p>
-        <button type="button" class="disc" aria-expanded="false" aria-controls="help-last">Jak to czytać?</button>
-      </div>
-    </div>
-    <div class="help" id="help-last" hidden></div>
-    <div id="last-warn"></div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Tabela ostatnich wyników"><table id="last"></table></div>
-  </section>
-
-  <section class="card" id="progres">
-    <div class="card-head">
-      <div>
-        <h2>Progres</h2>
-        <p>Jedna karta = jeden ruch; każda maszyna ma własną linię.</p>
-        <button type="button" class="disc" aria-expanded="false" aria-controls="help-progress">Jak to czytać?</button>
-      </div>
-      <div class="legend">
-        <div class="seg" role="group" aria-label="Co pokazać na wykresach">
-          <button type="button" data-mode="kg" aria-pressed="true">Ciężar</button>
-          <button type="button" data-mode="e1rm" aria-pressed="false">Szac. 1RM</button>
-          <button type="button" data-mode="rpe" aria-pressed="false">RPE</button>
-        </div>
-        <span><span class="ring"></span>trening z notatką</span>
-      </div>
-    </div>
-    <div class="help" id="help-progress" hidden><p id="progress-sub"></p></div>
-    <div class="multiples" id="multiples"></div>
-    <p class="only-once" id="only-once"></p>
-  </section>
-
-  <div class="row2">
-    <section class="card" id="tygodnie">
-      <div class="card-head">
-        <div>
-          <h2>Treningi w tygodniu</h2>
-          <p id="weekly-sub">Tygodnie od poniedziałku do niedzieli</p>
-        </div>
-      </div>
-      <div class="chart" id="weekly"></div>
-      <div class="note" id="weekly-note" hidden></div>
-    </section>
-    <section class="card" id="objetosc">
-      <div class="card-head">
-        <div>
-          <h2>Objętość na trening</h2>
-          <p id="volume-sub">Suma ciężar × powtórzenia, bez serii rozgrzewkowych</p>
-        </div>
-      </div>
-      <div class="chart" id="volume"></div>
-    </section>
+  <div class="view" id="view-progres">
+    <p class="lead-note">Jedna karta to jedna maszyna. Linia to najlepszy szacowany 1RM z ostatnich 3 tygodni (Hard i Light razem), punkty to pojedyncze treningi. Kliknij kartę, żeby zobaczyć szczegóły.</p>
+    <div id="multiples"></div>
+    <p class="only-once">Ćwiczenia nieużywane od dłuższego czasu są w zakładce Historia.</p>
   </div>
 
-  <section class="card" id="miesnie">
-    <div class="card-head">
-      <div>
-        <h2>Serie na grupę mięśniową</h2>
-        <p>Serie robocze przypisane do głównej partii mięśniowej ćwiczenia (bez rozgrzewek i cardio)</p>
-      </div>
+  <div class="view" id="view-trening" hidden>
+    <div class="row2">
+      <section class="card" id="tygodnie">
+        <div class="card-head"><div><h2>Treningi w tygodniu</h2><p id="weekly-sub"></p></div></div>
+        <div class="chart" id="weekly"></div>
+        <div class="note muted" id="weekly-note" hidden></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Objętość w tygodniu</h2><p>Suma ciężar × powtórzenia, bez rozgrzewek; cała historia</p></div></div>
+        <div class="chart" id="wvolume"></div>
+      </section>
     </div>
-    <div class="muscle-row">
-      <div class="panel"><h4>Serie w poszczególnych tygodniach</h4><div class="table-wrap" tabindex="0" role="region" aria-label="Serie w poszczególnych tygodniach"><div class="heat-box" id="muscle-box"><table class="heat sticky-first" id="muscle-heat"></table></div></div><div class="note" id="muscle-note" hidden></div></div>
-    </div>
-    <details><summary>Jak przypisałem ćwiczenia do grup</summary><div class="map-list" id="muscle-map"></div></details>
-  </section>
 
-  <div class="row2 even tri" id="czas">
-    <section class="card">
-      <div class="card-head">
-        <div>
-          <h2>Czas trwania treningu</h2>
-          <p id="duration-sub">Minuty od rozpoczęcia do zakończenia</p>
-        </div>
-      </div>
-      <div class="chart" id="duration"></div>
+    <section class="card" id="miesnie">
+      <div class="card-head"><div><h2>Serie na grupę mięśniową</h2><p>Serie robocze w tygodniu, według głównej partii ćwiczenia</p></div></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Serie w poszczególnych tygodniach"><div class="heat-box" id="muscle-box"><table class="heat sticky-first" id="muscle-heat"></table></div></div>
+      <div class="note muted" id="muscle-note" hidden></div>
+      <button type="button" class="disc" aria-expanded="false" aria-controls="muscle-map">Jak przypisałem ćwiczenia do grup</button>
+      <div class="map-list" id="muscle-map" hidden></div>
     </section>
-    <section class="card">
-      <div class="card-head">
-        <div>
-          <h2>Gęstość treningu</h2>
-          <p id="density-sub">Objętość na minutę (kg/min); wyżej = krótsze przerwy albo cięższa praca</p>
-        </div>
+
+    <section class="card" id="kalendarz">
+      <div class="card-head"><div><h2>Kalendarz</h2><p>Jaśniejszy dzień = większa objętość</p></div></div>
+      <div class="cal-row">
+        <div class="cal-scroll"><div class="cal" id="calendar"></div><div class="cal-legend" id="cal-legend"></div></div>
+        <div class="cal-stats" id="cal-stats"></div>
       </div>
-      <div class="chart" id="density"></div>
     </section>
-    <section class="card">
-      <div class="card-head">
-        <div>
-          <h2>Średnie RPE treningu</h2>
-          <p id="rpe-sub">RPE wpisywane zachowawczo – liczy się kierunek zmian, nie wartość</p>
-        </div>
+
+    <button type="button" class="disc" aria-expanded="false" aria-controls="extra">Objętość, czas, gęstość i RPE na trening</button>
+    <div id="extra" hidden>
+      <section class="card" id="objetosc">
+        <div class="card-head"><div><h2>Objętość na trening</h2><p id="volume-sub"></p></div></div>
+        <div class="chart" id="volume"></div>
+      </section>
+      <div class="row2 tri" id="czas">
+        <section class="card"><div class="card-head"><div><h2>Czas trwania</h2><p id="duration-sub"></p></div></div><div class="chart" id="duration"></div></section>
+        <section class="card"><div class="card-head"><div><h2>Gęstość</h2><p id="density-sub"></p></div></div><div class="chart" id="density"></div></section>
+        <section class="card"><div class="card-head"><div><h2>Średnie RPE</h2><p id="rpe-sub"></p></div></div><div class="chart" id="rpe-chart"></div></section>
       </div>
-      <div class="chart" id="rpe-chart"></div>
-    </section>
+    </div>
   </div>
 
-  <section class="card" id="kalendarz">
-    <div class="card-head">
-      <div>
-        <h2>Kalendarz aktywności</h2>
-        <p>Kolor dnia = objętość treningu (bursztyn → jasne złoto). Dni wyłączone z wykresów (wyjątek w decyzje.md) nie są kolorowane. Najedź na dzień, żeby zobaczyć szczegóły.</p>
-      </div>
-    </div>
-    <div class="cal-row">
-      <div class="cal-scroll"><div class="cal" id="calendar"></div><div class="cal-legend" id="cal-legend"></div></div>
-      <div class="cal-stats" id="cal-stats"></div>
-    </div>
-  </section>
+  <div class="view" id="view-historia" hidden>
+    <section class="card" id="ostatnie">
+      <div class="card-head"><div><h2 id="last-title">Ostatni trening</h2><p id="last-sub"></p></div></div>
+      <div id="last-warn"></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Tabela ostatniego treningu"><table id="last"></table></div>
+    </section>
 
-  <section class="card" id="rekordy">
-    <div class="card-head">
-      <div>
-        <h2>Rekordy</h2>
-        <p>Kliknij nagłówek kolumny, żeby posortować</p>
-        <button type="button" class="disc" aria-expanded="false" aria-controls="help-records">Jak to czytać?</button>
+    <section class="card" id="rekordy">
+      <div class="card-head">
+        <div>
+          <h2>Ćwiczenia i rekordy</h2>
+          <p>Jeden wiersz na maszynę. Nazwa otwiera wykres.</p>
+          <button type="button" class="disc" aria-expanded="false" aria-controls="help-records">Jak to czytać?</button>
+        </div>
       </div>
-    </div>
-    <div class="help" id="help-records" hidden>
-      <p>Szacowany 1RM liczony wzorem Epleya: ciężar × (1 + powtórzenia / 30). Serie rozgrzewkowe nie są wliczane do rekordów ani objętości.</p>
-      <p id="rare-rule"></p>
-    </div>
-    <div class="rec-sort"><label for="rec-sort-key">Sortuj według</label><select id="rec-sort-key"></select>
-      <button type="button" class="btn" id="rec-sort-dir"></button></div>
-    <div class="table-wrap" tabindex="0" role="region" aria-label="Tabela rekordów"><table id="records" class="sticky-first"></table></div>
-    <div class="more" id="records-more"></div>
-  </section>
+      <div class="help" id="help-records" hidden>
+        <p>Szacowany 1RM liczony wzorem Epleya: ciężar × (1 + powtórzenia / 30). Serie rozgrzewkowe nie są wliczane. „Siła w 28 dni” to zmiana linii z karty ćwiczenia.</p>
+        <p id="rare-rule"></p>
+      </div>
+      <div class="rec-sort"><label for="rec-sort-key">Sortuj według</label><select id="rec-sort-key"></select>
+        <button type="button" class="btn" id="rec-sort-dir"></button></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Tabela rekordów"><table id="records"></table></div>
+      <div class="more" id="records-more"></div>
+    </section>
+  </div>
 
   <footer>
-    Ćwiczenia bez obciążenia (np. z masą ciała) i cardio nie wchodzą do objętości.
-    Dashboard tylko opisuje dane z eksportu Hevy; nie ocenia planu i nie proponuje zmian.
+    Ćwiczenia bez obciążenia i cardio nie wchodzą do objętości. Dashboard tylko opisuje dane z eksportu Hevy; nie ocenia planu i nie proponuje zmian.
     <span id="merged"></span>
   </footer>
 </div>
@@ -1889,27 +1728,19 @@ Dziennik świadomych decyzji, których nie da się wyczytać z eksportu Hevy (`d
     </div>
     <div class="an-controls">
       <label class="an-field"><span>Ćwiczenie</span><select id="an-ex"></select></label>
-      <fieldset class="an-group"><legend>Miary na wykresie</legend>
-        <label class="an-chip"><input type="checkbox" id="an-m-kg">Ciężar</label>
-        <label class="an-chip"><input type="checkbox" id="an-m-e1rm">Szac. 1RM</label>
-        <label class="an-chip"><input type="checkbox" id="an-m-rpe">RPE</label>
-        <label class="an-chip"><input type="checkbox" id="an-m-reps">Suma powtórzeń</label>
-      </fieldset>
-      <div class="an-group"><span class="an-label" id="an-range-l">Zakres czasu</span>
-        <div class="seg" id="an-range" role="group" aria-labelledby="an-range-l">
-          <button type="button" data-range="cycle" aria-pressed="true">Bieżący cykl</button>
-          <button type="button" data-range="last" aria-pressed="false">Ostatnie 14 treningów</button>
-          <button type="button" data-range="all" aria-pressed="false">Całość</button>
-        </div>
+      <div class="seg" id="an-measure" role="group" aria-label="Miara">
+        <button type="button" data-m="e1rm">Szac. 1RM</button><button type="button" data-m="kg">Ciężar</button><button type="button" data-m="reps">Powtórzenia</button><button type="button" data-m="rpe">RPE</button>
       </div>
-      <label class="an-chip an-old"><input type="checkbox" id="an-old">Pokaż starsze maszyny</label>
+      <div class="seg" id="an-range" role="group" aria-label="Zakres czasu">
+        <button type="button" data-range="all">Całość</button><button type="button" data-range="cycle">Bieżący cykl</button><button type="button" data-range="last">Ostatnie 14</button>
+      </div>
+      <label class="an-chip"><input type="checkbox" id="an-marks">Wpisy z dziennika</label>
     </div>
-    <p class="sub small" id="an-range-note"></p>
     <p class="an-meta" id="an-meta"></p>
     <div class="legend" id="an-legend"></div>
     <div class="chart" id="an-chart"></div>
-    <div id="an-reps-wrap" hidden><h3 class="an-h3">Suma powtórzeń na trening <span class="muted">(osobna skala, bo ma inną jednostkę niż kg)</span></h3><div class="chart" id="an-reps"></div></div>
-    <p class="note" id="an-note"></p>
+    <p class="muted" id="an-note"></p>
+    <ol class="an-list" id="an-list"></ol>
   </div>
 </div>
 <script>
@@ -1920,16 +1751,15 @@ Dziennik świadomych decyzji, których nie da się wyczytać z eksportu Hevy (`d
 const CFG = {
   sets: 3,                 // serie robocze na ćwiczenie: ciężar roboczy treningu = najwyższy ciężar z co najmniej tyloma seriami
   emptySetMaxRpe: 6,       // pusta objętość: seria z RPE najwyżej tyle nie liczy się do serii na grupę mięśniową
-  activeDays: 21,          // „Ostatnie wyniki” i karty progresu: tylko ćwiczenia używane w tylu ostatnich dniach (licząc od najnowszego treningu)
+  activeDays: 21,          // karty progresu: tylko ćwiczenia używane w tylu ostatnich dniach (licząc od najnowszego treningu)
   // Rekordy: ćwiczenie z najwyżej tyloma treningami, którego ostatni trening był ponad rareStaleDays dni przed
   // najnowszym treningiem w danych, trafia do zwiniętej grupy „Rzadkie ćwiczenia” (tylko widok, bez wpływu na liczenie).
   rareMaxSessions: 2,
   rareStaleDays: 14,
-  // Okno wykresów (tylko widok): „Treningi w tygodniu” = ostatnie recentWeeks tygodni pn–nd (z bieżącym); wykresy na trening
+  // Okno wykresów (tylko widok): wykresy na trening
   // (objętość, czas trwania, gęstość, średnie RPE) = ostatnie recentWorkouts treningów, linie „średnio” liczone z tych treningów.
-  recentWeeks: 8,
   recentWorkouts: 14,
-  // Kontrola maszyny przypisanej domyślnie (brak słowa maszyny w notatce, np. chest press → talerze); ostrzeżenie informacyjne w „Ostatnich wynikach”:
+  // Kontrola maszyny przypisanej domyślnie (brak słowa maszyny w notatce, np. chest press → talerze); ostrzeżenie informacyjne w „Ostatnim treningu”:
   defaultMachineRefSessions: 3,   // tyle poprzednich treningów tej maszyny daje medianę ciężaru roboczego
   defaultMachineMaxDev: 0.15,     // ostrzeżenie, gdy ciężar roboczy odbiega od mediany o więcej (15%)
   // Cykle treningowe (daty początku cyklu 2, 3 …): zakres „Bieżący cykl” w analizie ćwiczenia i znaczniki startu cyklu na wykresach.
@@ -1943,9 +1773,9 @@ const CFG = {
     "Wyciskanie nad głowę (maszyna na talerze)": ["Przodem do oparcia"],
     "Ściąganie drążka (maszyna)": ["Nachwyt"],
   },
-  // Wspólne karty progresu ćwiczeń z masą ciała (tylko widok): tytuł karty i ćwiczenia (nazwy z Hevy) jako osobne serie, każda z własną linią
-  // (bez połączenia między seriami) i wartością = suma powtórzeń wszystkich serii roboczych. Ćwiczenie z masą ciała spoza listy ma własną kartę.
-  repsCards: [{ title: "Brzuch – unoszenie na poręczach", names: ["Unoszenie kolan w podporze na poręczach", "Unoszenie nóg na poręczach"] }],
+  // Karty i „Analiza ćwiczenia”: linia = najlepsza wartość z ostatnich lineDays dni treningów maszyny; zmiana liczona za changeDays dni.
+  lineDays: 21,
+  changeDays: 28,
   // Aliasy (błędnie wybrane ćwiczenia) i okresy maszyn są w decyzje.md (typy „alias” i „maszyna”).
 };
 // Nazwy ćwiczeń zależą od języka Hevy. Dashboard używa polskich; angielskie (stary eksport, decyzje.md) tłumaczy przy wczytaniu,
@@ -2018,7 +1848,7 @@ const FAMILIES = [
   ["Rozpiętki", /(?<!reverse )\bfly\b|pec deck/i],
   ["Biceps", /preacher|bicep|hammer|(?<!leg )curl/i],
   ["Triceps", /tricep|pushdown|skull|\bdip/i],
-  // Unoszenie nóg prostych i unoszenie kolan to jedna rodzina, ale osobne ćwiczenia (karta CFG.repsCards).
+  // Unoszenie nóg prostych i unoszenie kolan to jedna rodzina, ale osobne ćwiczenia (osobne karty).
   ["Brzuch", /crunch|knee raise|leg raise|plank|sit ?up/i],
 ];
 const familyOf = name => (FAMILIES.find(([, re]) => re.test(enName(name))) || [name])[0];
@@ -2309,7 +2139,7 @@ function analyzeExercise(e) {
         e1rm: e1rm(bestSet), volume: sum(sets, s => s.kg * s.reps), sets: sets.length,
         sum: sum(sets, s => s.reps), setsTxt: sets.map(s => `${nf(s.kg, 1)} × ${s.reps}`).join(" / "),   // do widoku „Analiza ćwiczenia”
         rpe: mean(sets.filter(s => s.rpe != null).map(s => s.rpe)),
-        // Trening z oboma słowami maszyny nie dostaje kółka „z notatką”: pełna notatka jest w ostrzeżeniu w „Ostatnich wynikach”.
+        // Trening z oboma słowami maszyny nie dostaje kółka „z notatką”: pełna notatka jest w ostrzeżeniu w „Ostatnim treningu”.
         note: sets.some(s => s.solo) ? "" : noteContent((e.sets.find(s => s.workout === w && s.note) || {}).note || "", e.sets.find(s => s.workout === w).source, e.name),
         solo: sets.some(s => s.solo),   // osobny punkt niepewny, nie łączony linią
       };
@@ -2425,23 +2255,9 @@ function drawOnce(svg, key) {
     for (const p of paths) { p.style.strokeDashoffset = 0; p.addEventListener("transitionend", () => { p.style.strokeDasharray = ""; p.style.strokeDashoffset = ""; }, { once: true }); }
   }).observe(svg);
 }
-// Liczba w tekście KPI (np. „175,4 t”, „2,4”, „434”) liczy się od zera do wartości końcowej; tekst bez liczby na początku (np. „13 h 36 min”) bez animacji.
-function countUp(el) {
-  const m = el.textContent.match(/^(\d[\d\s ]*)(?:,(\d+))?([^\d]*)$/);
-  if (REDUCED || !m) return;
-  const to = +(m[1].replace(/[\s ]/g, "") + (m[2] ? "." + m[2] : "")), dec = m[2] ? m[2].length : 0, suf = m[3], final = el.textContent;
-  const t0 = performance.now(), dur = parseFloat(css("--t-slow")) || 400;
-  const step = () => {
-    const k = Math.min(1, (performance.now() - t0) / dur), e = 1 - (1 - k) ** 3;
-    el.textContent = k < 1 ? (to * e).toLocaleString("pl-PL", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf : final;
-    if (k < 1) setTimeout(step, 16);
-  };
-  step();
-}
-
 // Widok analizy (`combined`): serie z `axis: "r"` leżą na prawej osi (skala `rightFixed`, np. RPE 6–10), pozostałe na lewej; `dash` = własny wzór linii
 // (ciągła / przerywana / kropkowana); punkty z `noTip` nie dodają wpisu do dymku (dymek niesie jedna seria z wszystkimi wartościami).
-function lineChart(host, { series, markers = [], height = 170, unit = "kg", yFixed = null, fmt = v => nf(v, 1), drawKey = null, rightFixed = null, rightFmt = fmt, combined = false }) {
+function lineChart(host, { series, markers = [], height = 170, unit = "kg", yFixed = null, fmt = v => nf(v, 1), drawKey = null, rightFixed = null, rightFmt = fmt, combined = false, tickCount = 3, markNotes = true }) {
   host.innerHTML = "";
   const W = host.clientWidth, H = height;
   const m = { l: 38, r: rightFixed ? 34 : 14, t: 18, b: 24 };
@@ -2454,7 +2270,7 @@ function lineChart(host, { series, markers = [], height = 170, unit = "kg", yFix
   if (yFixed) {
     ticks = [];
     for (let v = Math.min(yFixed[0], Math.floor(lo)); v <= Math.max(yFixed[1], Math.ceil(hi)); v++) ticks.push(v);
-  } else ticks = niceTicks(Math.max(0, lo - padY), hi + padY, 3);
+  } else ticks = niceTicks(Math.max(0, lo - padY), hi + padY, tickCount);
   const y0 = ticks[0], y1 = ticks[ticks.length - 1];
   const t0 = dates[0], t1 = dates[dates.length - 1];
   const X = t => t1 === t0 ? (m.l + W - m.r) / 2 : m.l + ((+t - t0) / (t1 - t0)) * (W - m.l - m.r);
@@ -2499,30 +2315,31 @@ function lineChart(host, { series, markers = [], height = 170, unit = "kg", yFix
   }
 
   const surface = getComputedStyle(host.closest(".mini, section, .an-panel")).backgroundColor;
+  const dotR = s => s.noDots ? 0 : 4;
   // Linia łączy kolejne punkty serii; punkt `solo` (np. trening niepewny z oboma słowami w notatce) zostaje bez połączeń.
   series.forEach(s => {
+    if (s.lineless) return;
     const segs = [[]];
     // Punkt `off` (np. niepełny trening ćwiczenia z masą ciała) jest poza linią: linia łączy punkty sąsiednie, a sam punkt jest pusty w środku.
     for (const p of s.points) if (p.solo) segs.push([]); else if (!p.off) segs[segs.length - 1].push(p);
     for (const g of segs.filter(g => g.length >= 2)) {
       const d = g.map((p, i) => `${i ? "L" : "M"}${X(p.d)},${YS(s)(p.v)}`).join("");
-      // Poświata linii: szersza, półprzezroczysta kopia pod linią (bez filtra rozmycia). Linia przerywana (okres niepewny albo `dash`) bez poświaty.
       const dash = s.dash || (s.dashed ? "6 4" : "");
-      if (!dash) svgEl("path", { d, fill: "none", stroke: s.color, "stroke-width": 7, "stroke-linejoin": "round", "stroke-linecap": "round", opacity: 0.35, class: "glow draw" }, svg);
-      svgEl("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round",
+      svgEl("path", { d, fill: "none", stroke: s.color, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round",
         ...(dash ? { "stroke-dasharray": dash } : { class: "draw" }) }, svg);
     }
   });
   series.forEach(s => s.points.forEach(p => {
-    if (p.note) svgEl("circle", { cx: X(p.d), cy: YS(s)(p.v), r: 8, fill: "none", stroke: css("--text-secondary"), "stroke-width": 1.5 }, svg);
+    if (p.note && markNotes) svgEl("circle", { cx: X(p.d), cy: YS(s)(p.v), r: 8, fill: "none", stroke: css("--text-secondary"), "stroke-width": 1.5 }, svg);
   }));
-  const dots = series.map(s => s.points.map(p =>
-    svgEl("path", { d: shapePath(s.shape || "circle", X(p.d), YS(s)(p.v), 4), ...(p.off ? { fill: surface, stroke: s.color, class: "off" } : { fill: s.color, stroke: surface }), "stroke-width": 2 }, svg)));
+  const dots = series.map(s => s.noDots ? [] : s.points.map(p =>
+    svgEl("path", { d: shapePath(s.shape || "circle", X(p.d), YS(s)(p.v), dotR(s)), ...(s.hollow ? { fill: surface, stroke: s.color } : { fill: s.color, stroke: surface }),
+      "stroke-width": s.hollow ? 1.8 : 1.5, opacity: s.op ?? 1 }, svg)));
 
   // Etykieta przy ostatnim punkcie każdej serii, bez nachodzenia na siebie.
   const placed = [];
   series.forEach(s => {
-    if (isR(s)) return;   // prawa oś (RPE) bez etykiety przy końcu linii; wartość w dymku
+    if (isR(s) || s.noLabel) return;   // prawa oś (RPE) bez etykiety przy końcu linii; wartość w dymku
     const p = s.points.filter(p => !p.off).pop() || s.points[s.points.length - 1], x = X(p.d), y = Y(p.v) - 10;   // etykieta nie przy punkcie poza linią
     if (placed.some(q => Math.abs(q.x - x) < 60 && Math.abs(q.y - y) < 14)) return;
     placed.push({ x, y });
@@ -2536,7 +2353,7 @@ function lineChart(host, { series, markers = [], height = 170, unit = "kg", yFix
   let active = null;
   const setActive = t => {
     if (t === active) return;
-    series.forEach((s, si) => s.points.forEach((p, pi) => dots[si][pi].setAttribute("d", shapePath(s.shape || "circle", X(p.d), YS(s)(p.v), +p.d === t ? 6 : 4))));
+    series.forEach((s, si) => dots[si].forEach((el, pi) => { const p = s.points[pi]; el.setAttribute("d", shapePath(s.shape || "circle", X(p.d), YS(s)(p.v), +p.d === t ? 6 : 4)); }));
     active = t;
     if (t == null) { cross.setAttribute("visibility", "hidden"); return; }
     cross.setAttribute("x1", X(t)); cross.setAttribute("x2", X(t));
@@ -2634,9 +2451,6 @@ function weeks(workouts) {
 function renderKPIs() {
   const { workouts } = MODEL;
   const wk = weeks(workouts);
-  const totalVol = sum(workouts, w => w.volume);
-  const timed = workouts.filter(w => w.minutes);
-  const totalMin = sum(timed, w => w.minutes);
   const first = workouts[0].start, last = workouts[workouts.length - 1].start;
   $("#range").textContent = `${fmtDateLong(first)} – ${fmtDateLong(last)}`;
   $("#merged").textContent = "Z decyzje.md: " + [
@@ -2646,19 +2460,24 @@ function renderKPIs() {
       : `${p.ex} ${p.uncertain ? `od ${dm(p.from)} do ${dm(shiftDay(p.to, -1))} to okres niepewny` : `przed ${dm(p.to)} to osobna maszyna`} („${p.name}”)`),
     ...SPLITS.map(s => `${s.ex} od ${dm(s.from)}: maszyna wg słowa w notatce ćwiczenia (${s.words.map(w => `„${w}”`).join(" / ")}; brak słowa = ${s.words[0]}, oba = niepewne)`),
   ].join(". ") + ".";
+  // Rekordy w CFG.changeDays dniach: maszyny z co najmniej 4 treningami i treningiem w tym okresie, w których szac. 1RM przebił wcześniejsze maksimum.
+  const from = addDays(midnight(last), -CFG.changeDays);
+  const cand = machines().filter(m => m.kind === "weight" && m.pts.length >= 4 && midnight(m.last.date) > from);
+  const rec = cand.filter(m => {
+    const before = m.pts.filter(p => midnight(p.date) <= from), after = m.pts.filter(p => midnight(p.date) > from);
+    return before.length && Math.max(...after.map(p => p.e1rm)) > Math.max(...before.map(p => p.e1rm)) + 0.05;
+  });
+  const recent = workouts.filter(w => midnight(w.start) > addDays(midnight(new Date()), -28)).length;
+  const lw = workouts[workouts.length - 1];
   const tiles = [
-    ["Treningi", nf(workouts.length), `w ${wk.length} ${wk.length === 1 ? "tygodniu" : "tygodniach"}`],
-    ["Średnio w tygodniu", nf(workouts.length / wk.length, 1), `treningów`],
-    ["Łączna objętość", totalVol >= 10000 ? nf(totalVol / 1000, 1) + " t" : kg(totalVol), `średnio ${kg(Math.round(totalVol / workouts.length))} na trening`],
-    ["Czas na siłowni", fmtDur(totalMin), timed.length ? `średnio ${fmtDur(totalMin / timed.length)}` : ""],
-    ["Serie robocze", nf(sum(workouts, w => w.workingSets)), `${new Set(MODEL.exercises.map(e => currentName(e.name))).size} różnych ćwiczeń`],
+    ["Ostatni trening", fmtDate(last), lw.title],
+    ["Ostatnie 28 dni", nf(recent), plTrening(recent)],
+    ["Średnio w tygodniu", nf(workouts.length / wk.length, 1), `${workouts.length} ${plTrening(workouts.length)} łącznie`],
+    [`Rekordy w ${CFG.changeDays} dni`, `${rec.length} z ${cand.length}`, "ćwiczeń z nowym szac. 1RM"],
   ];
   $("#kpis").innerHTML = tiles.map(([l, v, n]) =>
     `<div class="kpi"><div class="label">${esc(l)}</div><div class="value">${esc(v)}</div><div class="note">${esc(n)}</div></div>`).join("");
-  // Liczby KPI liczą się w górę tylko przy pierwszym wczytaniu strony.
-  if (!renderKPIs.done) { renderKPIs.done = true; document.querySelectorAll("#kpis .value").forEach(countUp); }
 }
-
 // ---------- Pomocnicze: dni wyłączone, ciężar roboczy, rutyny ----------
 const short = n => n.replace(/\s*\(.*?\)\s*/g, " ").trim();
 // Wpis „wyjatek” dla * ze słowem „limit” w treści (stare wpisy dziennika): nie jest znacznikiem i nie wyłącza dnia z kart.
@@ -2698,299 +2517,136 @@ const routineOf = w => {
   return m ? ({ HARD: "H", LIGHT: "L" }[m[1].toUpperCase()] || m[1].toUpperCase()) : null;
 };
 
-// ---------- Ostatnie wyniki ----------
-// Ostatni trening każdego aktywnego ćwiczenia (CFG.activeDays) i zmiana względem poprzedniego treningu tej samej serii. Tylko dane: bez celów, ocen i zaleceń.
-const famIndex = name => { const i = FAMILIES.findIndex(([, re]) => re.test(name)); return i < 0 ? FAMILIES.length : i; };
+// ---------- Maszyny (widok) ----------
+// Widok liczy na maszynę, nie na serię rutyny: serie „ · Hard” / „ · Light” i historia sprzed cyklu 3 tej samej maszyny to jedna linia.
+// Model (buildModel) dalej rozdziela rutyny; łączy je tylko ta funkcja.
 const signed = (v, d = 0) => (v > 0 ? "+" : v < 0 ? "−" : "") + nf(Math.abs(v), d);
-function lastChange(kind, p, prev) {
-  if (!prev) return `<span class="dim">pierwszy trening</span>`;
-  const parts = [];
-  if (kind === "weight" && p.kg !== prev.kg) parts.push(`ciężar ${signed(p.kg - prev.kg, 1)} kg`);
-  if (p.sum !== prev.sum) parts.push(`suma powt. ${signed(p.sum - prev.sum)}`);
-  return (parts.length ? esc(parts.join(" · ")) : `<span class="dim">bez zmian</span>`) + `<div class="why">wobec ${esc(fmtDate(prev.date))}</div>`;
-}
-function renderLast() {
-  const latest = MODEL.workouts[MODEL.workouts.length - 1].start;
-  const rows = MODEL.exercises.filter(e => (e.kind === "weight" || e.kind === "reps") && !isClosed(e.name) && !variantPeriod(e.name))
-    .map(e => ({ e, pts: cardPts(e.kind === "weight" ? e.progress : e.repsProgress) }))
-    .filter(x => x.pts.length && dayDiff(x.pts[x.pts.length - 1].date, latest) <= CFG.activeDays)
-    .sort((a, b) => famIndex(a.e.name) - famIndex(b.e.name) || unrout(a.e.name).localeCompare(unrout(b.e.name)) ||
-      (routineOfName(a.e.name) || "").localeCompare(routineOfName(b.e.name) || ""));
-  $("#last-warn").innerHTML = MODEL.warnings.map(x =>
-    `<div class="warn" style="margin-bottom:12px"><span class="ic">⚠</span><span>${esc(x.text)}</span></div>`).join("");
-  const tr = ({ e, pts }) => {
-    const p = pts[pts.length - 1], prev = pts[pts.length - 2], L = routineOfName(e.name);
-    return `<tr><td><b>${esc(unrout(e.name))}</b>${L ? `<span class="tag">${esc(routineLabel(L))}</span>` : ""}${!L && splitOn(latest) && p.date < ROUTINE_SPLIT_FROM ? `<span class="tag">przed cyklem 3</span>` : ""}${e.uncertain ? `<span class="tag">okres niepewny</span>` : ""}${e.kind === "reps" ? `<span class="tag">masa ciała</span>` : ""}</td>
-      <td class="nw">${esc(fmtDate(p.date))}<div class="why">${esc(p.workout.title)}</div></td>
-      <td>${esc(e.kind === "weight" ? p.setsTxt : p.reps.join(" / ") + " powt.")}</td>
-      <td class="nw">${p.rpe != null ? esc(nf(p.rpe, 1)) : `<span class="dim">—</span>`}</td>
-      <td>${lastChange(e.kind, p, prev)}</td>
-      <td class="nw">${nf(pts.length)}</td></tr>`;
-  };
-  $("#last").className = "last stack";
-  $("#last").innerHTML = `<thead><tr><th>Ćwiczenie</th><th>Ostatni trening</th><th>Serie (kg × powt.)</th><th>Śr. RPE</th><th>Zmiana</th><th>Treningi</th></tr></thead>
-    <tbody>${rows.map(tr).join("")}</tbody>`;
-  stackLabels($("#last"), 0);
-  $("#help-last").innerHTML = `<p>Ostatni trening każdego ćwiczenia używanego w ostatnich ${CFG.activeDays} dniach (licząc od najnowszego treningu; CFG.activeDays). Seria = ciężar × powtórzenia, bez rozgrzewek.
-    „Zmiana” to różnica wobec poprzedniego treningu tego samego ćwiczenia: ciężar najcięższej serii i suma powtórzeń wszystkich serii roboczych. To tylko opis danych, bez celów, ocen i zaleceń.</p>
-    <p>Od cyklu 3 (${esc(fmtDate(isoDay(CFG.routineSplitFrom)))}, CFG.routineSplitFrom) ćwiczenia z ciężarem w FBW_HARD i FBW_LIGHT mają osobne serie dla każdej rutyny (inny zakres powtórzeń), więc zmiana jest liczona w obrębie rutyny.
-    Dni wyłączone w decyzje.md (wyjątek dla całego planu, np. trening hotelowy), maszyny z zamkniętym okresem i starsze warianty są pominięte; są w rekordach.</p>`;
-}
-
-// Układ kart na wąskim ekranie: każda komórka dostaje etykietę swojej kolumny (data-label), `lead` = komórka-tytuł karty.
-function stackLabels(table, leadIdx) {
-  const heads = [...table.querySelectorAll("thead th")].map(th => th.textContent.trim());
-  table.querySelectorAll("tbody tr").forEach(tr => [...tr.children].forEach((td, i) => {
-    td.dataset.label = heads[i] || "";
-    if (i === leadIdx) td.classList.add("lead");
-  }));
-}
-
-// ---------- Progres wg rodzin ruchu ----------
-let progressMode = "kg";
-const SERIES_VARS = ["--series-1", "--series-2", "--series-3", "--series-4"];
-const METRIC = {
-  kg: { sub: "Najcięższa seria robocza na każdym treningu. Jedna karta = jeden ruch; każda maszyna ma własną linię, bo ciężarów nie przenosi się między maszynami.",
-    val: x => x.kg, unit: "kg", fmt: v => nf(v, 1) },
-  e1rm: { sub: "Szacowany 1RM (Epley) z najlepszej serii; mniej dokładny powyżej 10 powt. i specyficzny dla maszyny.",
-    val: x => Math.round(x.e1rm * 10) / 10, unit: "kg", fmt: v => nf(v, 1) },
-  rpe: { sub: "Średnie RPE serii roboczych (wspólna skala 6–10). Pomocnicza miara wysiłku: główną daną są wykonane powtórzenia.",
-    val: x => x.rpe == null ? null : Math.round(x.rpe * 10) / 10, unit: "", fmt: v => nf(v, 1), yFixed: [6, 10] },
-};
-
-// Aktualna maszyna ruchu (widok „Analiza ćwiczenia”): bez starych wariantów (okres z wpisu „maszyna … inny wariant”) i maszyn niepewnych ta z największą
-// liczbą treningów na karcie (przy remisie używana najpóźniej), więc rzadki zamiennik (np. Shoulder Press (Machine Plates)) nie jest domyślny.
-function currentMachine(f) {
-  const lastOf = e => +e.cardProgress[e.cardProgress.length - 1].date;
-  const cands = f.list.filter(e => !variantPeriod(e.name) && !e.uncertain && e.cardProgress.length);
-  return cands.length ? cands.reduce((b, e) => e.cardProgress.length > b.cardProgress.length || (e.cardProgress.length === b.cardProgress.length && lastOf(e) > lastOf(b)) ? e : b) : null;
-}
-
-// Karty progresu pokazują tylko aktywne linie: bez treningów z dni-wyjątków (wpis „wyjatek” dla *), bez maszyn z zamkniętym
-// okresem (wpis „maszyna … przed …”) i bez maszyn nieużywanych od ponad CFG.activeDays dni (licząc od najnowszego
-// treningu). Pominięte zostają w rekordach. Zwraca powód pominięcia albo null.
 const cardPts = list => list.filter(p => !isExcluded(p.date));
-// Stary wariant (wpis „maszyna … inny wariant”) zostaje na karcie, dopóki jest na niej nowy wariant (bez niego: jak zwykła maszyna).
-// Seria sprzed podziału na rutyny (cykl 3) to to samo ćwiczenie co jego serie „ · Hard” / „ · Light”: zostaje, dopóki któraś z nich jest aktywna.
-const successorsOf = e => routineOfName(e.name) ? [] : MODEL.exercises.filter(x => x.kind === e.kind && routineOfName(x.name) && unrout(x.name) === e.name);
-const seriesLabel = e => successorsOf(e).length ? `${e.name} · przed cyklem 3` : e.name;
-function offCards(e, pts) {
-  const v = variantPeriod(e.name), succ = v && MODEL.exByName.get(v.ex);
-  if (v) return succ && succ.kind === e.kind ? offCards(succ, cardPts(succ.progress || succ.repsProgress || [])) : offCards({ name: "" }, pts);
-  if (isClosed(e.name)) return "zamknięty okres";
-  if (!pts.length) return "tylko dni wyjątków";
-  if (successorsOf(e).some(x => !offCards(x, cardPts(x.progress || [])))) return null;
-  const latest = MODEL.workouts[MODEL.workouts.length - 1].start;
-  return dayDiff(pts[pts.length - 1].date, latest) > CFG.activeDays ? `nieużywane od ponad ${CFG.activeDays} dni` : null;
-}
-
-function moveFamilies() {
-  const map = new Map(), hidden = [];
+const rnd1 = v => Math.round(v * 10) / 10;
+function machines() {
+  const map = new Map();
   for (const e of MODEL.exercises) {
-    if (e.kind !== "weight") continue;
-    e.cardProgress = cardPts(e.progress);
-    const why = offCards(e, e.cardProgress);
-    if (why) { hidden.push({ name: e.name, why }); continue; }
-    const f = familyOf(e.name);
-    if (!map.has(f)) map.set(f, []);
-    map.get(f).push(e);
+    if (e.kind !== "weight" && e.kind !== "reps") continue;
+    const name = unrout(e.name), key = e.kind + ":" + name;
+    if (!map.has(key)) map.set(key, { key, name, kind: e.kind, pts: [] });
+    const rt = routineOfName(e.name);
+    map.get(key).pts.push(...cardPts(e.kind === "weight" ? e.progress : e.repsProgress).map(p => ({ ...p, rt })));
   }
-  const fams = [...map].map(([name, list]) => ({
-    // Serie cyklu 3 (Hard, potem Light) pierwsze, żeby miały stałe kolory i nie wypadły przy limicie czterech serii na karcie; dalej wg liczby treningów.
-    name, list: list.sort((a, b) => !!routineOfName(b.name) - !!routineOfName(a.name) || (routineOfName(a.name) || "").localeCompare(routineOfName(b.name) || "") ||
-      b.cardProgress.length - a.cardProgress.length || a.name.localeCompare(b.name)),
-    sessions: sum(list, e => e.cardProgress.length),
-  })).sort((a, b) => b.sessions - a.sessions || a.name.localeCompare(b.name));
-  return { fams, hidden };
+  const latest = MODEL.workouts[MODEL.workouts.length - 1].start;
+  return [...map.values()].filter(m => m.pts.length).map(m => {
+    m.pts.sort((a, b) => a.date - b.date);
+    m.last = m.pts[m.pts.length - 1];
+    m.active = !isClosed(m.name) && dayDiff(m.last.date, latest) <= CFG.activeDays;
+    return m;
+  }).sort((a, b) => b.pts.length - a.pts.length || a.name.localeCompare(b.name));
 }
+// Linia: najlepsza wartość z ostatnich CFG.lineDays dni do danego treningu (lżejszy trening nie wygląda jak spadek; prawdziwy spadek widać po tylu dniach).
+const lineVals = (pts, f) => pts.map((p, i) => Math.max(...pts.slice(0, i + 1).filter(q => dayDiff(q.date, p.date) < CFG.lineDays).map(f)));
+const mainOf = m => m.kind === "weight" ? p => rnd1(p.e1rm) : p => p.sum;
+// Zmiana linii w CFG.changeDays dniach (licząc od najnowszego treningu w danych); null, gdy maszyna nie ma tak starego punktu.
+function change(m) {
+  const vals = lineVals(m.pts, mainOf(m)), latest = MODEL.workouts[MODEL.workouts.length - 1].start;
+  const from = addDays(midnight(latest), -CFG.changeDays);
+  let i = -1;
+  if (midnight(m.last.date) <= from) return null;   // bez treningu w tym okresie nie ma czego porównać
+  m.pts.forEach((p, k) => { if (midnight(p.date) <= from) i = k; });
+  return i < 0 ? null : { d: rnd1(vals[vals.length - 1] - vals[i]), pct: (vals[vals.length - 1] - vals[i]) / vals[i] };
+}
+const changeTxt = (m, unit) => {
+  const c = change(m);
+  return !c ? "" : !c.d ? `bez zmian w ${CFG.changeDays} dni` : `${c.d > 0 ? "▲" : "▼"} ${nf(Math.abs(c.d), 1)} ${unit} w ${CFG.changeDays} dni`;
+};
+const rtName = rt => rt ? ROUTINE_SUFFIX[rt] : "";
+const topSet = (m, p) => m.kind === "weight" ? `${nf(p.kg, 1)} kg × ${nf(p.reps)}` : `${p.reps.join(" / ")} powt.`;
 
+// ---------- Znaczniki decyzji ----------
 const MARK_TYPES = new Set(["ciezar", "kolejnosc", "zasada", "kategoria", "maszyna"]);   // wpisy dla ćwiczeń
 const MARK_TYPES_ALL = new Set(["kategoria", "wyjatek"]);                                 // wpisy dla całego planu (*)
-
-// Znaczniki decyzji: wpisy dla ćwiczeń z tej rodziny ruchu oraz wpisy dla całego planu (*) typu kategoria / wyjatek
-// i start planu (najwcześniejszy wpis „zasada” dla * z rutynami FBW_A / B / C, PLAN_CHANGES[0]) oraz start każdego kolejnego cyklu (wpis tego rodzaju
-// z datą z CFG.cycleFrom); pozostałe wpisy tego rodzaju nie są znacznikami.
+// Wpisy dla ćwiczeń z tej rodziny ruchu oraz wpisy dla całego planu (*) typu kategoria / wyjatek i starty cykli (isCycleStart).
 // Wpisy „wyjatek” ze słowem „limit” nie są znacznikami (isLimitException).
 const isCycleStart = d => d === PLAN_CHANGES[0] || PLAN_CHANGES.includes(d) && CFG.cycleFrom.some(s => +isoDay(s) === +d.date);
-const markersFor = (fam, names = []) => DECISIONS.filter(d => d.ex === "*" ? MARK_TYPES_ALL.has(d.type) && !isLimitException(d) || isCycleStart(d) : MARK_TYPES.has(d.type) && familyOf(d.ex) === fam && (!names.length || names.includes(d.ex))).map(d => ({ d: d.date,
+const markersFor = fam => DECISIONS.filter(d => d.ex === "*" ? MARK_TYPES_ALL.has(d.type) && !isLimitException(d) || isCycleStart(d) : MARK_TYPES.has(d.type) && familyOf(d.ex) === fam).map(d => ({ d: d.date,
   html: `<div class="t">${esc(fmtDateLong(d.date))}</div><div class="muted" style="margin-bottom:4px">decyzje.md · ${esc(d.ex === "*" ? "cały plan" : d.ex)}</div>` +
     `<div><b>${esc(d.type)}</b>: ${esc(d.change)}</div><div class="n">${esc(d.why)}</div>` }));
 
-// Karta ćwiczeń z masą ciała: w trybie Ciężar i Szac. 1RM suma powtórzeń na trening, w trybie RPE średnie RPE.
-// `g`: { title, list } — jedno ćwiczenie albo wspólna karta z CFG.repsCards (każde ćwiczenie = osobna seria z własną linią, kolorem
-// i kształtem punktu; serie nie są ze sobą połączone, bo ich wartości liczy się inaczej).
-function repsCard(host, g, M) {
-  const rpeMode = progressMode === "rpe";
-  // Wartość punktu = suma powtórzeń wszystkich serii roboczych (`sum`) albo średnie RPE.
-  const val = p => rpeMode ? (p.rpe == null ? null : Math.round(p.rpe * 10) / 10) : p.sum;
-  const unit = rpeMode ? "" : "powt.", fmt = rpeMode ? v => nf(v, 1) : v => nf(v);
-  const u = unit ? " " + unit : "";
-  // Kolor i kształt według pozycji ćwiczenia na liście karty (stałe, także gdy inna seria nie ma danych dla miary).
-  const series = g.list.map((e, i) => ({ e, name: e.name, color: css(SERIES_VARS[i]), shape: SHAPES[i], dashed: false,
-    points: e.cardProgress.filter(p => val(p) != null).map(p => ({ d: p.date, v: val(p), note: p.note, title: p.workout.title, 
-      rows: tipRow("Serie", p.reps.join(" / ")) +
-        tipRow("Suma powtórzeń (wszystkie serie)", nf(p.sum)) +
-        (p.rpe != null ? tipRow("Średnie RPE", nf(p.rpe, 1)) : "") + (p.failure ? tipRow("Do upadku", "tak") : "") })) })).filter(s => s.points.length);
-  const line = s => {
-    const pts = s.points, a = pts[0].v, b = pts[pts.length - 1].v, d = b - a;
-    const range = pts.length > 1 ? `${fmt(a)} → ${fmt(b)}${u}` : `${fmt(a)}${u}`;
-    const better = rpeMode ? d <= -0.3 : d > 0, worse = rpeMode ? d >= 0.3 : d < 0;
-    const txt = rpeMode ? (better ? " łatwiej" : worse ? " trudniej" : "") : "";
-    const delta = pts.length < 2 ? "" : better || worse ? `<span${better ? ' class="delta-up"' : ""}>${d > 0 ? "▲" : "▼"} ${esc(fmt(Math.abs(d)))}${u}${txt}</span>`
-      : `<span>${rpeMode ? "stabilnie" : "bez zmian"}</span>`;
-    return { n: s.points.length, range, delta };
-  };
-  // Co liczy seria (legenda wspólnej karty): suma wszystkich serii.
-  const basis = e => rpeMode ? "" : " · suma wszystkich serii";
-  let meta = `<div class="meta"><span>Za mało danych dla tej miary</span></div>`;
-  if (series.length === 1) {
-    const l = line(series[0]);
-    meta = `<div class="meta"><span>${esc(series[0].name)} · ${l.n} ${plTrening(l.n)} · ${esc(l.range)} · masa ciała</span>${l.delta}</div>`;
-  } else if (series.length) meta = series.map(s => {
-    const l = line(s);
-    return `<div class="meta"><span>${seriesIcon(s.shape, s.color, s.dashed)}${esc(s.name)}${basis(s.e)} · ${l.n}× · ${esc(l.range)}</span>${l.delta}</div>`;
-  }).join("");
-  const first = g.list[0].name;
-  const card = document.createElement("div");
-  card.className = "mini";
-  card.innerHTML = `<h3>${esc(g.title || (FAMILIES.some(([, re]) => re.test(enName(first))) ? familyOf(first) : first))}</h3>${meta}<div class="chart"></div>`;
-  host.appendChild(card);
-  if (!series.length) return;
-  lineChart($(".chart", card), { series, markers: markersFor(familyOf(first), g.list.map(e => e.name)), unit, fmt, yFixed: rpeMode ? M.yFixed : null,
-    drawKey: "reps:" + (g.title || first) });
+// Serie wykresu maszyny: punkty treningów (Hard pełne, Light puste, wcześniejsze pełne) i linia. `measure`: e1rm / kg / reps / rpe.
+function chartSeries(m, measure, start) {
+  const f = m.kind === "reps" && measure !== "rpe" ? p => p.sum
+    : { e1rm: p => rnd1(p.e1rm), kg: p => p.kg, reps: p => p.sum, rpe: p => p.rpe == null ? null : rnd1(p.rpe) }[measure];
+  const all = m.pts.filter(p => f(p) != null);
+  const smooth = measure === "e1rm" || measure === "kg" || (m.kind === "reps" && measure !== "rpe");
+  const vals = smooth ? lineVals(all, f) : all.map(f);
+  const idx = all.map((p, i) => i).filter(i => !start || midnight(all[i].date) >= start);
+  const color = css("--series-1"), light = css("--series-2");
+  const rows = p => tipRow("Seria", topSet(m, p)) + (m.kind === "weight" ? tipRow("Wszystkie serie", p.setsTxt) + tipRow("Szac. 1RM", kg(rnd1(p.e1rm))) : tipRow("Suma powtórzeń", nf(p.sum))) +
+    (p.rpe != null ? tipRow("Średnie RPE", nf(p.rpe, 1)) : "") + (p.rt ? tipRow("Rutyna", rtName(p.rt)) : "");
+  const dots = (isLight, col) => ({ name: isLight ? "Light" : "trening", color: col, shape: "circle", lineless: true, hollow: isLight, noLabel: true, op: smooth ? 0.75 : 1,
+    points: idx.filter(i => (all[i].rt === "L") === isLight).map(i => ({ d: all[i].date, v: f(all[i]), note: all[i].note, title: all[i].workout.title, rows: rows(all[i]) })) });
+  const series = [dots(false, color), dots(true, light)].filter(s => s.points.length);
+  // Linia dla powtórzeń ćwiczenia z ciężarem byłaby zygzakiem (Hard 6, Light 15 powtórzeń), więc tam same punkty.
+  if (smooth || measure === "rpe") series.unshift({ name: "linia", color, shape: "circle", noDots: true, noLabel: true, points: idx.map(i => ({ d: all[i].date, v: vals[i], noTip: true })) });
+  return series;
 }
 
+// ---------- Karty ----------
 function renderProgress() {
-  const M = METRIC[progressMode];
-  $("#progress-sub").textContent = M.sub + " Pionowa przerywana linia z rombem to wpis z decyzje.md (najedź, by zobaczyć treść); linia przerywana serii to okres niepewny." +
-    " Kółko wokół punktu = trening z notatką (treść w dymku)." +
-    " Ćwiczenia z masą ciała mają osobną kartę (unoszenie kolan i nóg na poręczach wspólną, każde ćwiczenie z własną linią): suma powtórzeń ze WSZYSTKICH serii roboczych na trening, w trybie RPE średnie RPE.";
-
   const host = $("#multiples");
   host.innerHTML = "";
-  AN.items = [];
-  const { fams, hidden } = moveFamilies();
-  // Ćwiczenia z masą ciała mają osobne karty (suma powtórzeń zamiast kilogramów, więc nie na wspólnej osi z maszyną): jedna karta na ćwiczenie
-  // albo wspólna karta z CFG.repsCards. Na wspólnej karcie ćwiczenie nieużywane (np. zastąpione) zostaje, dopóki inne ćwiczenie karty jest aktywne.
-  const repsOn = MODEL.exercises.filter(e => e.kind === "reps" && e.repsProgress);
-  for (const e of repsOn) e.cardProgress = cardPts(e.repsProgress);
-  const repsCards = [...CFG.repsCards.map(c => ({ title: c.title, list: c.names.map(n => repsOn.find(e => e.name === n)).filter(Boolean) })),
-    ...repsOn.filter(e => !CFG.repsCards.some(c => c.names.includes(e.name))).map(e => ({ title: null, list: [e] }))]
-    .map(g => {
-      const why = new Map(g.list.map(e => [e, offCards(e, e.cardProgress)]));
-      const on = g.list.some(e => !why.get(e));
-      for (const e of g.list) if (why.get(e) && !(on && e.cardProgress.length)) hidden.push({ name: e.name, why: why.get(e) });
-      return { title: g.title, list: on ? g.list.filter(e => e.cardProgress.length) : [] };
-    }).filter(g => sum(g.list, e => e.cardProgress.length) >= 2);
-  const cards = [...fams.filter(f => f.sessions >= 2).map(f => ({ f, n: f.sessions })), ...repsCards.map(g => ({ e: g, n: sum(g.list, e => e.cardProgress.length) }))]
-    .sort((a, b) => b.n - a.n);
-  for (const { f, e } of cards) {
-    if (e) {
-      repsCard(host, e, M);
-      const title = e.title || e.list[0].name;
-      anDecorate(host.lastElementChild, "r:" + title, title);
-      AN.items.push({ key: "r:" + title, title, kind: "reps", g: e });
-      continue;
+  const all = machines();
+  AN.items = [...all.filter(m => m.active), ...all.filter(m => !m.active)];
+  const active = AN.items.filter(m => m.active);
+  const draw = [];
+  for (const [sec, groups] of MUSCLE_SECTIONS) {
+    const list = active.filter(m => groups.includes(muscleOf(m.name))).sort((a, b) => (a.pts.length < 2) - (b.pts.length < 2) || groups.indexOf(muscleOf(a.name)) - groups.indexOf(muscleOf(b.name)) || b.pts.length - a.pts.length);
+    if (!list.length) continue;
+    host.insertAdjacentHTML("beforeend", `<h3 class="group">${esc(sec)}</h3><div class="multiples"></div>`);
+    const grid = host.lastElementChild;
+    for (const m of list) {
+      const card = document.createElement("div");
+      card.className = "mini clickable";
+      card.dataset.an = m.key;
+      const weight = m.kind === "weight";
+      const big = weight ? `${nf(lineVals(m.pts, mainOf(m)).pop(), 1)} <small>kg</small>` : `${nf(m.last.sum)} <small>powt.</small>`;
+      // Ostatni trening każdej rutyny (Light tylko, gdy nie starszy niż CFG.activeDays od ostatniego treningu maszyny).
+      const lastOfRt = ["H", "L"].map(rt => m.pts.filter(p => p.rt === rt).pop()).filter(p => p && dayDiff(p.date, m.last.date) <= CFG.activeDays);
+      const lasts = (lastOfRt.length ? lastOfRt : [m.last]).map(p =>
+        `<span>${p.rt ? `<i class="dot${p.rt === "L" ? " l" : ""}" aria-hidden="true"></i>${rtName(p.rt)} ` : ""}<b>${esc(topSet(m, p))}</b> · ${esc(fmtDate(p.date))}</span>`).join("");
+      card.innerHTML = `<h3><button type="button" class="an-open" data-an-open="${esc(m.key)}" aria-haspopup="dialog" aria-expanded="false">${esc(m.name)}</button></h3>
+        <div class="meta big"><span class="val">${big}</span><span>${weight ? "szac. 1RM" : "suma serii"}${m.pts.length > 1 && changeTxt(m, weight ? "kg" : "powt.") ? "<br>" + esc(changeTxt(m, weight ? "kg" : "powt.")) : ""}</span></div>
+        <div class="chart"></div><div class="meta last">${lasts}</div>`;
+      grid.appendChild(card);
+      draw.push([card, m]);
     }
-    const series = f.list.slice(0, SERIES_VARS.length).map((e, i) => ({
-      e, name: seriesLabel(e), color: css(SERIES_VARS[i]), shape: SHAPES[i], dashed: e.uncertain,
-      points: e.cardProgress.filter(x => M.val(x) != null).map(x => ({
-        d: x.date, v: M.val(x), note: x.note, title: x.workout.title, solo: x.solo,
-        rows: tipRow("Najcięższa seria", `${nf(x.kg, 1)} kg × ${nf(x.reps)}`) +
-          tipRow("Szac. 1RM", kg(Math.round(x.e1rm * 10) / 10)) +
-          (x.rpe != null ? tipRow("Średnie RPE", nf(x.rpe, 1)) : "") +
-          tipRow("Serie robocze", nf(x.sets)),
-      })),
-    })).filter(s => s.points.length);
-    const card = document.createElement("div");
-    card.className = "mini";
-    // Tytuł karty = nazwa ruchu z FAMILIES (maszyny w legendzie); ruch spoza FAMILIES z jedną maszyną: tytuł = nazwa maszyny.
-    const single = f.list.length === 1 && !FAMILIES.some(([n]) => n === f.name);
-    const line = s => {
-      const p = s.points, a = p[0].v, b = p[p.length - 1].v, d = b - a;
-      const range = p.length > 1 ? `${M.fmt(a)} → ${M.fmt(b)}${M.unit ? " " + M.unit : ""}` : `${M.fmt(a)}${M.unit ? " " + M.unit : ""}`;
-      let delta = "";
-      if (p.length > 1) {
-        const better = progressMode === "rpe" ? d <= -0.3 : d > 0, worse = progressMode === "rpe" ? d >= 0.3 : d < 0;
-        const txt = progressMode === "rpe" ? (better ? "łatwiej" : worse ? "trudniej" : "stabilnie") : "";
-        delta = better ? `<span class="delta-up">${d > 0 ? "▲" : "▼"} ${esc(M.fmt(Math.abs(d)))}${M.unit ? " " + M.unit : ""} ${txt}</span>`
-          : worse ? `<span>${d > 0 ? "▲" : "▼"} ${esc(M.fmt(Math.abs(d)))}${M.unit ? " " + M.unit : ""} ${txt}</span>` : `<span>${progressMode === "rpe" ? "stabilnie" : "bez zmian"}</span>`;
-      }
-      return { range, delta, n: p.length };
-    };
-    let meta;
-    if (!series.length) meta = `<div class="meta"><span>Za mało danych dla tej miary</span></div>`;
-    else if (single) {
-      const l = line(series[0]);
-      meta = `<div class="meta"><span>${l.n} ${plTrening(l.n)} · ${esc(l.range)}</span>${l.delta}</div>`;
-    } else meta = series.map(s => {
-      const l = line(s);
-      return `<div class="meta"><span>${seriesIcon(s.shape, s.color, s.dashed)}${esc(s.name)} · ${l.n}× · ${esc(l.range)}</span>${l.delta}</div>`;
-    }).join("");
-    card.innerHTML = `<h3>${esc(single ? f.list[0].name : f.name)}</h3>${meta}<div class="chart"></div>`;
-    host.appendChild(card);
-    anDecorate(card, "w:" + f.name, single ? f.list[0].name : f.name);
-    AN.items.push({ key: "w:" + f.name, title: single ? f.list[0].name : f.name, kind: "weight", f });
-    if (series.length) lineChart($(".chart", card), { series, markers: markersFor(f.name), unit: M.unit, fmt: M.fmt, yFixed: M.yFixed || null, drawKey: f.name });
   }
-  const once = fams.filter(f => f.sessions < 2).flatMap(f => f.list.map(e => e.name));
-  const groups = new Map();
-  for (const h of hidden) { if (!groups.has(h.why)) groups.set(h.why, []); groups.get(h.why).push(h.name); }
-  $("#only-once").textContent = [
-    once.length ? `Ruchy zrobione tylko raz, więc bez wykresu (są w tabeli rekordów): ${once.join(", ")}.` : "",
-    hidden.length ? `Poza kartami (są w tabeli rekordów): ${[...groups].map(([why, names]) => `${why}: ${names.join(", ")}`).join("; ")}.` : "",
-  ].filter(Boolean).join(" ");
+  // Wykresy po wstawieniu wszystkich kart, żeby każdy znał ostateczną szerokość.
+  for (const [card, m] of draw) {
+    if (m.pts.length < 2) { $(".chart", card).innerHTML = `<p class="muted one">Jeden trening, jeszcze bez wykresu.</p>`; continue; }
+    lineChart($(".chart", card), { series: chartSeries(m, "e1rm", null), height: 140, unit: m.kind === "weight" ? "kg" : "powt.", fmt: v => nf(v, 1), drawKey: m.key, combined: true, tickCount: 2, markNotes: false });
+  }
 }
+$("#multiples").addEventListener("click", ev => {
+  const card = ev.target.closest(".mini[data-an]");
+  if (!card || (ev.target.closest(".chart svg") && ev.pointerType === "touch")) return;
+  anOpen(card.dataset.an, card.querySelector(".an-open"));
+});
 
-// ---------- Analiza ćwiczenia (widok otwierany z karty progresu) ----------
-// Panel na pełną szerokość strony (telefon: pełny ekran). Jedno ćwiczenie (ruch z karty progresu) w dużym wykresie: miary do wyboru,
-// zakres czasu, aktualna maszyna (starsze warianty i zamienniki jako osobne serie bez linii łączącej po zaznaczeniu pola).
-// Układ osi: kg (ciężar, szac. 1RM) na lewej osi, RPE na prawej (6–10). Suma powtórzeń ma inną skalę niż kg, więc gdy kg są zaznaczone, idzie na
-// osobny mały wykres pod spodem (ta sama oś czasu); bez kg (np. karta brzucha) jest na lewej osi głównego wykresu. Tylko widok: bez wpływu na oceny.
-const AN = { open: false, items: [], key: null, m: { kg: true, e1rm: false, rpe: true, reps: false }, range: "cycle", old: false, trigger: null };
-const AN_MEASURES = [["kg", "Ciężar", "--series-1", ""], ["e1rm", "Szac. 1RM", "--series-2", "6 4"], ["rpe", "RPE", "--series-3", "1.5 4"], ["reps", "Suma powtórzeń", "--series-4", ""]];
-const AN_RANGES = [["cycle", "Bieżący cykl"], ["last", `Ostatnie ${CFG.recentWorkouts} treningów`], ["all", "Całość"]];
-const AN_STORE = "dashboard-analiza";
+// ---------- Analiza ćwiczenia (widok otwierany z karty albo z tabeli rekordów) ----------
+// Panel na szerokość strony (telefon: pełny ekran): jedna maszyna, jedna miara naraz, pod wykresem lista treningów.
+const AN = { open: false, items: [], key: null, m: "e1rm", range: "all", marks: false, trigger: null };
+const AN_MEASURES = [["e1rm", "Szac. 1RM"], ["kg", "Ciężar"], ["reps", "Powtórzenia"], ["rpe", "RPE"]];
+const AN_RANGES = [["all", "Całość"], ["cycle", "Bieżący cykl"], ["last", `Ostatnie ${CFG.recentWorkouts} treningów`]];
+const AN_STORE = "dashboard-analiza-2";
 // Wybór zapamiętany w obrębie sesji przeglądarki (sessionStorage może być niedostępne: wtedy domyślne ustawienia).
 function anLoadPrefs() {
   try {
     const p = JSON.parse(sessionStorage.getItem(AN_STORE) || "null");
     if (!p) return;
-    for (const k of Object.keys(AN.m)) if (typeof (p.m || {})[k] === "boolean") AN.m[k] = p.m[k];
+    if (AN_MEASURES.some(([k]) => k === p.m)) AN.m = p.m;
     if (AN_RANGES.some(([k]) => k === p.range)) AN.range = p.range;
-    if (typeof p.old === "boolean") AN.old = p.old;
+    AN.marks = !!p.marks;
   } catch (e) { /* bez zapamiętanego wyboru */ }
 }
-function anSavePrefs() { try { sessionStorage.setItem(AN_STORE, JSON.stringify({ m: AN.m, range: AN.range, old: AN.old })); } catch (e) { /* bez zapamiętywania */ } }
-
-// Przycisk „Szczegóły” i klikalna cała karta (klik w wykres na ekranie dotykowym pokazuje dymek, nie otwiera widoku).
-function anDecorate(card, key, title) {
-  card.dataset.an = key; card.classList.add("clickable");
-  const b = document.createElement("button");
-  b.type = "button"; b.className = "btn an-open"; b.dataset.anOpen = key; b.textContent = "Szczegóły";
-  b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", `Szczegóły: ${title}`);
-  card.appendChild(b);
-}
-$("#multiples").addEventListener("click", ev => {
-  const card = ev.target.closest(".mini[data-an]");
-  if (!card || (ev.target.closest(".chart") && ev.pointerType === "touch")) return;
-  anOpen(card.dataset.an, card.querySelector(".an-open"));
-});
-
-// Dane ćwiczeń elementu listy: aktualna maszyna (albo ostatnio używane ćwiczenie karty brzucha) i pozostałe.
-function anMachines(it) {
-  const list = it.kind === "reps" ? it.g.list : it.f.list;
-  const withPts = list.filter(e => e.cardProgress.length);
-  const lastOf = e => +e.cardProgress[e.cardProgress.length - 1].date;
-  // Od cyklu 3: aktualne są wszystkie serie rutyn (Hard i Light, także różne ćwiczenia ruchu, np. dwa ćwiczenia bicepsu), każda z własną linią,
-  // bez połączenia między seriami; starsze (np. z cyklu 2) jako same punkty po zaznaczeniu pola.
-  const latest = MODEL.workouts[MODEL.workouts.length - 1].start;
-  const split = it.kind === "reps" || !splitOn(latest) ? [] : withPts.filter(e => routineOfName(e.name) && !variantPeriod(e.name) && !e.uncertain)
-    .sort((a, b) => routineOfName(a.name).localeCompare(routineOfName(b.name)) || a.name.localeCompare(b.name));
-  const before = withPts.filter(e => split.some(x => unrout(x.name) === e.name));
-  const curs = split.length ? [...split, ...before] : [it.kind === "reps" ? withPts.reduce((b, e) => !b || lastOf(e) > lastOf(b) ? e : b, null) : currentMachine(it.f)].filter(Boolean);
-  return { curs, before, older: withPts.filter(e => !curs.includes(e)).sort((a, b) => lastOf(b) - lastOf(a)) };
-}
+function anSavePrefs() { try { sessionStorage.setItem(AN_STORE, JSON.stringify({ m: AN.m, range: AN.range, marks: AN.marks })); } catch (e) { /* bez zapamiętywania */ } }
 // Początek zakresu czasu (null = całość).
 function anStart(range) {
   const ws = MODEL.workouts, latest = ws[ws.length - 1].start;
@@ -3001,7 +2657,6 @@ function anStart(range) {
   }
   return null;
 }
-
 function anOpen(key, trigger) {
   const it = AN.items.find(x => x.key === key);
   if (!it) return;
@@ -3026,8 +2681,8 @@ function anHide() {
   for (const el of document.body.children) el.inert = false;
   document.body.style.overflow = "";
   document.querySelectorAll(".an-open").forEach(b => b.setAttribute("aria-expanded", "false"));
-  // Powrót fokusu na kartę (po zmianie ćwiczenia w liście: na kartę aktualnie wybranego ćwiczenia).
-  const b = document.querySelector(`.an-open[data-an-open="${CSS.escape(AN.key || "")}"]`) || AN.trigger;
+  // Powrót fokusu na przycisk (po zmianie ćwiczenia w liście: na przycisk aktualnie wybranego ćwiczenia).
+  const b = [...document.querySelectorAll(`.an-open[data-an-open="${CSS.escape(AN.key || "")}"]`)].find(x => x.offsetParent) || AN.trigger;
   if (b && document.contains(b)) { b.focus(); setTimeout(() => { if (!AN.open && document.activeElement !== b) b.focus(); }, 0); }   // drugie ujęcie: po cofnięciu historii przeglądarka potrafi odebrać fokus
 }
 // Zamknięcie przyciskiem i Esc cofa wpis historii (jak strzałka wstecz w przeglądarce telefonu); samo zamknięcie robi popstate.
@@ -3046,8 +2701,8 @@ document.addEventListener("keydown", ev => {
 $("#an-close").addEventListener("click", anClose);
 $("#an").addEventListener("click", ev => { if (ev.target === $("#an")) anClose(); });   // klik w tło poza panelem
 $("#an-ex").addEventListener("change", ev => { AN.key = ev.target.value; anRender(); document.querySelectorAll(".an-open").forEach(b => b.setAttribute("aria-expanded", String(b.dataset.anOpen === AN.key))); });
-for (const [k] of AN_MEASURES) $(`#an-m-${k}`).addEventListener("change", ev => { AN.m[k] = ev.target.checked; anSavePrefs(); anRender(); });
-$("#an-old").addEventListener("change", ev => { AN.old = ev.target.checked; anSavePrefs(); anRender(); });
+$("#an-marks").addEventListener("change", ev => { AN.marks = ev.target.checked; anSavePrefs(); anRender(); });
+document.querySelectorAll("#an-measure button").forEach(b => b.addEventListener("click", () => { AN.m = b.dataset.m; anSavePrefs(); anRender(); }));
 document.querySelectorAll("#an-range button").forEach(b => b.addEventListener("click", () => { AN.range = b.dataset.range; anSavePrefs(); anRender(); }));
 
 function anRender() {
@@ -3055,77 +2710,36 @@ function anRender() {
   if (!it) return;
   AN.key = it.key;
   const isReps = it.kind === "reps";
-  // Lista wyboru: wszystkie ruchy z kart progresu w kolejności kart.
-  $("#an-range button[data-range=last]").textContent = `Ostatnie ${CFG.recentWorkouts} treningów`;
-  $("#an-ex").innerHTML = AN.items.map(x => `<option value="${esc(x.key)}"${x.key === it.key ? " selected" : ""}>${esc(x.title)}</option>`).join("");
-  $("#an-title").textContent = `Analiza ćwiczenia: ${it.title}`;
-  // Miary: ćwiczenie z masą ciała nie ma ciężaru ani 1RM; suma powtórzeń jest wtedy zawsze pokazana.
-  const eff = { kg: !isReps && AN.m.kg, e1rm: !isReps && AN.m.e1rm, rpe: AN.m.rpe, reps: isReps || AN.m.reps };
-  for (const [k] of AN_MEASURES) {
-    const inp = $(`#an-m-${k}`), off = isReps && k !== "rpe" && k !== "reps", lock = isReps && k === "reps";
-    inp.checked = eff[k]; inp.disabled = off || lock;
-    inp.closest("label").classList.toggle("dis", off || lock);
-  }
-  $("#an-old").checked = AN.old;
-  const { curs, before, older } = anMachines(it);
-  const machines = [...curs, ...(AN.old ? older : [])];
-  // Zakres bez żadnego treningu tego ćwiczenia (np. leg extension w bieżącym cyklu): pokazuję „Całość” i zaznaczam ten przycisk;
-  // zapamiętany wybór zakresu (AN.range) zostaje, więc kolejne ćwiczenie wraca do niego.
-  const hasIn = r => { const s0 = anStart(r); return machines.some(e => e.cardProgress.some(p => !s0 || +midnight(p.date) >= +s0)); };
-  const range = AN.range !== "all" && machines.length && !hasIn(AN.range) ? "all" : AN.range;
+  const opt = x => `<option value="${esc(x.key)}"${x.key === it.key ? " selected" : ""}>${esc(x.name)}</option>`;
+  $("#an-ex").innerHTML = `<optgroup label="Aktualne">${AN.items.filter(x => x.active).map(opt).join("")}</optgroup><optgroup label="Nieużywane">${AN.items.filter(x => !x.active).map(opt).join("")}</optgroup>`;
+  $("#an-title").textContent = it.name;
+  // Ćwiczenie z masą ciała nie ma ciężaru ani 1RM.
+  const measure = isReps && (AN.m === "e1rm" || AN.m === "kg") ? "reps" : AN.m;
+  document.querySelectorAll("#an-measure button").forEach(b => { b.hidden = isReps && (b.dataset.m === "e1rm" || b.dataset.m === "kg"); b.setAttribute("aria-pressed", String(b.dataset.m === measure)); });
+  $("#an-marks").checked = AN.marks;
+  // Zakres bez żadnego treningu tej maszyny: pokazuję „Całość”; zapamiętany wybór zostaje dla kolejnych ćwiczeń.
+  const s0 = anStart(AN.range), empty = !!s0 && !it.pts.some(p => midnight(p.date) >= s0);
+  const range = empty ? "all" : AN.range, start = anStart(range);
   document.querySelectorAll("#an-range button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.range === range)));
-  const start = anStart(range);
-  $("#an-range-note").textContent = range === "cycle" ? `Bieżący cykl: od ${start ? fmtDate(start) : "początku danych"}.` : range === "last" ? `Od ${fmtDate(start)}.` : "Wszystkie treningi.";
-  if (range !== AN.range) $("#an-range-note").textContent = "Brak treningów w wybranym zakresie – pokazano całość";
-
-  const inWin = e => e.cardProgress.filter(p => !start || +midnight(p.date) >= +start);
-  const leftKg = eff.kg || eff.e1rm, repsSep = eff.reps && leftKg, repsMain = eff.reps && !leftKg, rpeRight = eff.rpe && (leftKg || repsMain);
-  const SHAPE = i => SHAPES[i % SHAPES.length];
-  const rnd = v => Math.round(v * 10) / 10;
-  const build = (mi, e, m) => {
-    const [k, name, tok, dash] = AN_MEASURES.find(x => x[0] === m), color = css(tok);
-    const pts = inWin(e).filter(p => (m === "rpe" ? p.rpe != null : true));
-    return { name, color, shape: SHAPE(mi), dash: mi === 0 ? dash : "", axis: m === "rpe" && rpeRight ? "r" : "l", mach: e.name,
-      points: pts.map(p => {
-        const c = css("--series-1"), c2 = css("--series-2"), c3 = css("--series-3"), c4 = css("--series-4");
-        const rows = (machines.length > 1 ? tipRow("Maszyna", e.name) : "") + (isReps
-          ? tipRow("Serie", p.reps.join(" / ")) + tipRow("Suma powtórzeń", nf(p.sum), c4)
-          : tipRow("Ciężar (najcięższa seria)", `${nf(p.kg, 1)} kg × ${nf(p.reps)}`, c) + tipRow("Serie robocze", p.setsTxt) + tipRow("Suma powtórzeń", nf(p.sum), c4) + tipRow("Szac. 1RM", kg(rnd(p.e1rm)), c2)) +
-          (p.rpe != null ? tipRow("Średnie RPE", nf(rnd(p.rpe), 1), c3) : "") + (p.failure ? tipRow("Do upadku", "tak") : "");
-        return { d: p.date, v: m === "kg" ? p.kg : m === "e1rm" ? rnd(p.e1rm) : m === "rpe" ? rnd(p.rpe) : p.sum, note: p.note, title: p.workout.title, rows, grp: e.name,
-          solo: mi >= curs.length || !!p.solo };
-      }) };
-  };
-  const mk = (list) => machines.flatMap((e, mi) => list.map(m => build(mi, e, m))).filter(s => s.points.length);
-  const mainList = ["kg", "e1rm", "rpe"].filter(m => eff[m]).concat(repsMain ? ["reps"] : []);
-  const mainSeries = mk(mainList), repsSeries = repsSep ? mk(["reps"]) : [];
-  const markers = markersFor(isReps ? familyOf(it.g.list[0].name) : it.f.name, isReps ? it.g.list.map(e => e.name) : []);
-
-  const metaTxt = e => {
-    const p = inWin(e), a = p[0], b = p[p.length - 1], n = p.length;
-    return `${seriesLabel(e)} · ${n} ${plTrening(n)} w zakresie` + (n ? (isReps ? `, suma ${nf(a.sum)} → ${nf(b.sum)} powt.` : `, ${nf(a.kg, 1)} → ${nf(b.kg, 1)} kg`) : "");
-  };
-  $("#an-meta").textContent = curs.length ? `Aktualnie: ${curs.filter(e => !before.includes(e) || inWin(e).length).map(metaTxt).join("; ")}` : "Brak ćwiczenia z danymi.";
-  const mIcon = i => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><path d="${shapePath(SHAPE(i), 7, 7, 4)}" fill="${css("--text-secondary")}"/></svg>`;
-  const axisTxt = { kg: "lewa oś, kg", e1rm: "lewa oś, kg", rpe: rpeRight ? "prawa oś, 6–10" : "oś 6–10", reps: repsSep ? "osobny wykres poniżej" : "lewa oś, powt." };
-  $("#an-legend").innerHTML = AN_MEASURES.filter(([k]) => eff[k]).map(([k, name, tok, dash]) =>
-    `<span>${seriesIcon("circle", css(tok), dash || false)}${esc(name)} (${axisTxt[k]})</span>`).join("") +
-    (machines.length > 1 ? machines.map((e, i) => before.includes(e) && !inWin(e).length ? "" : `<span>${mIcon(i)}${esc(seriesLabel(e))}${before.includes(e) ? " (z linią)" : i < curs.length ? " (aktualna, z linią)" : " (starsza, same punkty)"}</span>`).join("") : "");
-  $("#an-reps-wrap").hidden = !repsSep;
-
+  const pts = it.pts.filter(p => !start || midnight(p.date) >= start);
+  $("#an-meta").textContent = (empty ? "Brak treningów w wybranym zakresie, pokazano całość. " : "") +
+    `${pts.length} ${plTrening(pts.length)}${start ? `, od ${fmtDate(start)}` : ""}` + (changeTxt(it, isReps ? "powt." : "kg szac. 1RM") ? ` · ${changeTxt(it, isReps ? "powt." : "kg szac. 1RM")}` : "");
+  const smooth = measure === "e1rm" || measure === "kg" || (isReps && measure === "reps");
+  const hasLight = it.pts.some(p => p.rt === "L");
+  $("#an-legend").innerHTML = (smooth ? `<span><i class="ln" aria-hidden="true"></i>najlepszy wynik z ${CFG.lineDays} dni</span>` : "") +
+    `<span><i class="dot" aria-hidden="true"></i>${hasLight ? "Hard i wcześniejsze" : "trening"}</span>` + (hasLight ? `<span><i class="dot l" aria-hidden="true"></i>Light</span>` : "") +
+    `<span><span class="ring"></span>z notatką</span>`;
   const host = $("#an-chart");
-  const noSel = !mainList.length && !repsSep;
-  $("#an-note").textContent = noSel ? "Zaznacz co najmniej jedną miarę." : !mainSeries.length && !repsSeries.length ? "Brak treningów w wybranym zakresie czasu." : "";
-  host.innerHTML = ""; $("#an-reps").innerHTML = "";
-  const H = innerWidth < 700 ? 280 : 360;
-  if (mainSeries.length) {
-    const unit = repsMain ? "powt." : leftKg ? "kg" : "";
-    lineChart(host, { series: mainSeries, markers, height: H, unit, fmt: leftKg ? v => nf(v, 1) : repsMain ? v => nf(v) : v => nf(v, 1),
-      yFixed: !leftKg && !repsMain ? RAZEM_RPE : null, rightFixed: rpeRight ? RAZEM_RPE : null, rightFmt: v => nf(v), combined: true });
-  }
-  if (repsSeries.length) lineChart($("#an-reps"), { series: repsSeries, markers, height: 170, unit: "powt.", fmt: v => nf(v), combined: true });
+  const series = chartSeries(it, measure, start);
+  host.innerHTML = "";
+  if (series.length) lineChart(host, { series, markers: AN.marks ? markersFor(familyOf(it.name)) : [], height: innerWidth < 700 ? 280 : 400,
+    unit: measure === "rpe" ? "" : measure === "reps" ? "powt." : "kg", fmt: v => nf(v, 1), yFixed: measure === "rpe" ? [6, 10] : null, combined: true });
+  $("#an-note").textContent = series.length ? "" : "Brak danych dla tej miary.";
+  $("#an-list").innerHTML = [...pts].reverse().map(p => `<li><div><b>${esc(fmtDate(p.date))}</b>${p.rt ? `<span class="tag">${rtName(p.rt)}</span>` : ""}</div>
+    <div>${esc(isReps ? p.reps.join(" / ") + " powt." : p.setsTxt)}</div>
+    <div class="muted">${isReps ? `suma ${nf(p.sum)}` : `1RM ${esc(nf(p.e1rm, 1))}`}${p.rpe != null ? ` · RPE ${esc(nf(p.rpe, 1))}` : ""}</div>
+    ${p.note ? `<div class="n">„${esc(p.note)}”</div>` : ""}</li>`).join("");
 }
-const RAZEM_RPE = [6, 10];   // skala osi RPE w widoku analizy (jak w trybie RPE kart)
 anLoadPrefs();
 
 // ---------- Grupy mięśniowe ----------
@@ -3155,12 +2769,11 @@ const MUSCLE_SECTIONS = [
 ];
 const muscleOf = name => (MUSCLE_RULES.find(([re]) => re.test(enName(name))) || [null, "Inne"])[1];
 // Skala objętości: każdy kolor ≥ 3:1 względem karty, ciemny tekst na każdym ≥ 4.5:1.
-const RAMP = ["#3f80da", "#5b95e3", "#80aeec", "#a8c8f3", "#d0e2fa"];
+const RAMP = ["#6e8d2c", "#84a632", "#9bc03a", "#b0da43", "#c6f24e"];
 const rampIdx = (v, max) => v <= 0 ? -1 : Math.min(4, Math.floor((v / max) * 5 - 1e-9));
-const rampInk = () => "#0d0d0d";
-// Skala kalendarza aktywności (tylko kalendarz; tabela serii zostaje przy RAMP): bursztyn → jasne złoto, bez pomarańczu i czerwieni (to kolory ostrzeżeń).
-// Każdy kolor ≥ 3:1 względem karty, ciemny numer dnia ≥ 4.5:1 na każdym (testy/kontrast.js).
-const CAL_RAMP = ["#a37a12", "#c39a21", "#dcb43f", "#efcd68", "#fae6a0"];
+const rampInk = () => "#12160a";
+// Kalendarz używa tej samej skali co tabela serii.
+const CAL_RAMP = RAMP;
 // Szerokości kolumn mapy cieplnej serii (px): etykieta grupy, minimum tygodnia (reszta szerokości po równo), tydzień bez treningów.
 const HEAT_COL = { label: 132, week: 48, empty: 26 };
 
@@ -3169,7 +2782,7 @@ function renderMuscles() {
   const groups = new Map(), mapping = new Map();
   wk.forEach((w, i) => {
     for (const x of w.items) for (const s of x.sets) {
-      // Serie z RPE ≤ CFG.emptySetMaxRpe to wg założeń pusta objętość.
+      // Serie z RPE ≤ CFG.emptySetMaxRpe to pusta objętość.
       if (s.type === "warmup" || MODEL.exByName.get(s.ex).kind === "cardio" || (s.rpe != null && s.rpe <= CFG.emptySetMaxRpe)) continue;
       const g = muscleOf(s.ex);
       mapping.set(s.ex, g);
@@ -3225,7 +2838,7 @@ function renderMuscles() {
   }
   const notes = [];
   if (cur >= 0) notes.push(`* ${esc(curTxt)}.`);
-  if (empty) notes.push(esc(`${empty} ${plSerie(empty)} z RPE ≤ ${nf(CFG.emptySetMaxRpe, 1)} nie liczę (pusta objętość wg założeń).`));
+  if (empty) notes.push(esc(`${empty} ${plSerie(empty)} z RPE ≤ ${nf(CFG.emptySetMaxRpe, 1)} nie liczę (pusta objętość).`));
   if (cycles.length) notes.push(`<span class="cyc-key" aria-hidden="true"></span>zmiana planu: ${cycles.map(c => `cykl ${c.n} od ${esc(fmtDate(c.d.date))}`).join(", ")} (linia na granicy tygodni najbliższej tej dacie).`);
   const note = $("#muscle-note");
   note.hidden = !notes.length;
@@ -3344,6 +2957,8 @@ function renderCalendar() {
     }
   }
   cal.innerHTML = html;
+  // Na wąskim ekranie otwarty na najnowszych tygodniach.
+  cal.parentElement.scrollLeft = cal.parentElement.scrollWidth;
   cal.querySelectorAll(".cd[data-i]").forEach(el => {
     const c = cells[+el.dataset.i];
     const onPoint = ev => showTip(`<div class="t">${esc(fmtDateLong(c.d))}</div>` + (c.items.length
@@ -3377,21 +2992,19 @@ function renderCalendar() {
     `<div class="stat"><div class="label">${esc(l)}</div><div class="value">${esc(v)}</div><div class="note">${esc(n)}</div></div>`).join("");
 }
 
-// Ostatnie CFG.recentWeeks tygodni pn–nd łącznie z bieżącym (tydzień z dzisiejszym dniem, jeśli ostatni trening był nie dalej niż 56 dni temu, jak w kalendarzu).
-function recentWeeks() {
-  const ws = MODEL.workouts, last = ws[ws.length - 1].start, today = new Date();
-  const ref = today > last && dayDiff(last, today) <= 56 ? today : last, endW = weekStart(ref);
-  return Array.from({ length: CFG.recentWeeks }, (_, i) => {
-    const start = addDays(endW, -7 * (CFG.recentWeeks - 1 - i));
-    return { start, end: addDays(start, 6), items: ws.filter(x => weekStart(x.start).getTime() === start.getTime()) };
-  });
+// Wszystkie tygodnie od pierwszego treningu do bieżącego (bieżący, jeśli ostatni trening był nie dalej niż 56 dni temu, jak w kalendarzu).
+function allWeeks() {
+  const out = weeks(MODEL.workouts), cur = weekStart(new Date());
+  const last = out[out.length - 1].start;
+  if (cur > last && dayDiff(last, cur) <= 56) for (let w = addDays(last, 7); w <= cur; w = addDays(w, 7)) out.push({ start: w, end: addDays(w, 6), items: [] });
+  return out;
 }
 function renderWeekly() {
-  const wk = recentWeeks();
+  const wk = allWeeks();
   const today = new Date();
   const isCur = w => today >= w.start && today < new Date(w.end.getFullYear(), w.end.getMonth(), w.end.getDate() + 1);
   const cur = wk.findIndex(isCur);
-  $("#weekly-sub").textContent = `Tygodnie od poniedziałku do niedzieli, ostatnie ${CFG.recentWeeks}`;
+  $("#weekly-sub").textContent = "Tygodnie od poniedziałku do niedzieli, cała historia";
   $("#weekly-note").textContent = cur < 0 ? "" : `* tydzień w toku (do ${fmtDate(wk[cur].end)}), liczba treningów jeszcze może wzrosnąć`;
   $("#weekly-note").hidden = cur < 0;
   barChart($("#weekly"), {
@@ -3409,6 +3022,14 @@ function renderWeekly() {
   });
 }
 
+function renderWeekVolume() {
+  const wk = allWeeks();
+  barChart($("#wvolume"), {
+    labels: wk.map(w => fmtDate(w.start)), values: wk.map(w => Math.round(sum(w.items, x => x.volume))),
+    fmt: v => nf(v) + " kg", axisFmt: v => nf(v / 1000) + " t", height: 220,
+    tips: wk.map(w => `<div class="t">Tydzień od ${esc(fmtDate(w.start))}</div>${tipRow("Objętość", kg(Math.round(sum(w.items, x => x.volume))))}${tipRow("Treningi", nf(w.items.length))}`),
+  });
+}
 function renderVolume() {
   const ws = MODEL.workouts.slice(-CFG.recentWorkouts);
   $("#volume-sub").textContent = `Suma ciężar × powtórzenia, bez serii rozgrzewkowych; ostatnie ${CFG.recentWorkouts} treningów`;
@@ -3427,49 +3048,91 @@ function renderVolume() {
   });
 }
 
+// ---------- Ostatni trening ----------
+// Ćwiczenia z najnowszego treningu i zmiana wobec poprzedniego treningu tej samej serii (rutyny). Tylko dane: bez celów, ocen i zaleceń.
+function lastChange(kind, p, prev) {
+  if (!prev) return `<span class="dim">pierwszy trening</span>`;
+  const parts = [];
+  if (kind === "weight" && p.kg !== prev.kg) parts.push(`ciężar ${signed(p.kg - prev.kg, 1)} kg`);
+  if (p.sum !== prev.sum) parts.push(`suma powt. ${signed(p.sum - prev.sum)}`);
+  return (parts.length ? esc(parts.join(" · ")) : `<span class="dim">bez zmian</span>`) + `<div class="why">wobec ${esc(fmtDate(prev.date))}</div>`;
+}
+function renderLast() {
+  const w = MODEL.workouts[MODEL.workouts.length - 1];
+  const names = [...new Set(w.sets.map(s => s.ex))];
+  $("#last-title").textContent = `Ostatni trening: ${w.title}, ${fmtDateLong(w.start)}`;
+  $("#last-sub").textContent = [w.minutes ? fmtDur(w.minutes) : "", kg(Math.round(w.volume)), `${w.workingSets} ${plSerie(w.workingSets)}`].filter(Boolean).join(" · ");
+  $("#last-warn").innerHTML = MODEL.warnings.map(x => `<div class="warn"><span class="ic">⚠</span><span>${esc(x.text)}</span></div>`).join("");
+  const rows = names.map(n => MODEL.exByName.get(n)).filter(e => e.kind !== "cardio").map(e => {
+    const pts = e.kind === "weight" ? e.progress : e.repsProgress;
+    const i = pts.findIndex(p => p.workout === w), p = pts[i];
+    if (!p) return "";
+    return `<tr><td><b>${esc(unrout(e.name))}</b></td>
+      <td>${esc(e.kind === "weight" ? p.setsTxt : p.reps.join(" / ") + " powt.")}</td>
+      <td class="nw">${p.rpe != null ? esc(nf(p.rpe, 1)) : `<span class="dim">—</span>`}</td>
+      <td>${lastChange(e.kind, p, pts[i - 1])}</td></tr>`;
+  }).join("");
+  $("#last").className = "last stack";
+  $("#last").innerHTML = `<thead><tr><th>Ćwiczenie</th><th>Serie (kg × powt.)</th><th>Śr. RPE</th><th>Zmiana</th></tr></thead><tbody>${rows}</tbody>`;
+  const heads = [...$("#last").querySelectorAll("thead th")].map(th => th.textContent);
+  $("#last").querySelectorAll("tbody tr").forEach(tr => [...tr.children].forEach((td, i) => { td.dataset.label = heads[i]; if (!i) td.classList.add("lead"); }));
+}
+
+// ---------- Rekordy (jeden wiersz na maszynę, wszystkie rutyny razem) ----------
 let sortKey = "sessions", sortDir = -1;
+function recordRows() {
+  const byName = new Map();
+  for (const e of MODEL.exercises) {
+    const name = unrout(e.name), key = e.kind + ":" + name;
+    if (!byName.has(key)) byName.set(key, { name, key, kind: e.kind, sets: [] });
+    byName.get(key).sets.push(...e.sets);
+  }
+  const ms = new Map(machines().map(m => [m.key, m]));
+  return [...byName.values()].map(x => {
+    x.sets.sort((a, b) => a.workout.start - b.workout.start);
+    const m = ms.get(x.key), r = analyzeExercise(x);
+    r.change = m && m.kind === "weight" ? change(m) : null;
+    r.machine = m;
+    return r;
+  });
+}
 const COLS = [
-  { key: "fam", label: "Ruch", val: e => familyOf(e.name) },
   { key: "name", label: "Ćwiczenie", val: e => e.name },
   { key: "sessions", label: "Treningi", num: true, val: e => e.sessions },
   { key: "max", label: "Max ciężar", num: true, val: e => e.kind === "weight" ? e.maxSet.kg * 1000 + e.maxSet.reps : -1 },
   { key: "maxDate", label: "Data rekordu", val: e => e.kind === "weight" ? +e.maxSet.workout.start : -1 },
   { key: "e1rm", label: "Szac. 1RM", num: true, val: e => e.kind === "weight" ? e1rm(e.e1rmSet) : -1 },
   { key: "best", label: "Najlepsza seria", num: true, val: e => e.kind === "weight" ? e.sortBest : -1 + e.sortBest / 1e6 },
-  { key: "delta", label: "Postęp", num: true, val: e => e.delta ?? -1e9 },
+  { key: "delta", label: "Siła w 28 dni", num: true, val: e => e.change ? e.change.pct : -1e9 },
 ];
-
 function cell(e, key) {
   const dash = `<span class="dim">—</span>`;
   switch (key) {
-    case "fam": return familyOf(e.name) === e.name ? `<span class="dim">—</span>` : esc(familyOf(e.name));
     case "name": {
-      // Dopisek wariantu (stary wariant „… – klasyczne ustawienie (do 11.11)” albo zamknięty okres maszyny „… (multi press, do 28.09)”) w nowej linii pod nazwą, mniejszą czcionką.
+      // Dopisek wariantu (stary wariant albo zamknięty okres maszyny) w nowej linii pod nazwą, mniejszą czcionką.
       const m = e.name.match(/^(.*?) – (.+)$/) || e.name.match(/^(.*?) \(([^()]*, do \S+)\)$/);
-      return esc(m ? m[1] : e.name) + (e.kind === "reps" ? `<span class="tag">masa ciała</span>` : e.kind === "cardio" ? `<span class="tag">cardio</span>` : "") +
-        (m ? `<span class="vnote">${esc(m[2])}</span>` : "");
+      const label = esc(m ? m[1] : e.name);
+      return (e.machine ? `<button type="button" class="an-open link" data-an-open="${esc(e.key)}" aria-haspopup="dialog" aria-expanded="false">${label}</button>` : label) +
+        (e.kind === "reps" ? `<span class="tag">masa ciała</span>` : e.kind === "cardio" ? `<span class="tag">cardio</span>` : "") + (m ? `<span class="vnote">${esc(m[2])}</span>` : "");
     }
     case "sessions": return nf(e.sessions);
     case "max": return e.kind === "weight" ? `<b>${esc(kg(e.maxSet.kg))}</b> <span class="dim">× ${nf(e.maxSet.reps)}</span>` : dash;
     case "maxDate": return e.kind === "weight" ? esc(fmtDate(e.maxSet.workout.start)) : dash;
-    case "e1rm": return e.kind === "weight" ? esc(kg(Math.round(e1rm(e.e1rmSet) * 10) / 10)) : dash;
+    case "e1rm": return e.kind === "weight" ? esc(kg(rnd1(e1rm(e.e1rmSet)))) : dash;
     case "best":
       if (e.kind === "weight") return `${esc(nf(e.volSet.kg, 1))} × ${nf(e.volSet.reps)} <span class="dim">= ${esc(kg(e.volSet.kg * e.volSet.reps))}</span>`;
       if (e.kind === "reps") return `${nf(e.repsSet.reps)} powt. <span class="dim">${esc(fmtDate(e.repsSet.workout.start))}</span>`;
       return [e.secSet.sec ? fmtDur(e.secSet.sec / 60) : "", e.kmMax ? nf(e.kmMax, 2) + " km" : ""].filter(Boolean).join(" · ") || dash;
-    case "delta":
-      if (e.delta == null) return dash;
-      return e.delta > 0 ? `<span class="delta-up">▲ ${esc(kg(e.delta))}</span>` : e.delta < 0 ? `▼ ${esc(kg(-e.delta))}` : `<span class="dim">bez zmian</span>`;
+    case "delta": return !e.change ? dash : !e.change.d ? `<span class="dim">bez zmian</span>` : `${e.change.d > 0 ? "▲" : "▼"} ${esc(kg(Math.abs(e.change.d)))}`;
   }
 }
-
-// Rzadkie ćwiczenie: najwyżej CFG.rareMaxSessions treningów, ostatni ponad CFG.rareStaleDays dni przed najnowszym treningiem.
-const isRare = (e, latest) => e.sessions <= CFG.rareMaxSessions && dayDiff(new Date(Math.max(...e.sets.map(s => +s.workout.start))), latest) > CFG.rareStaleDays;
+// Rzadkie: cardio albo najwyżej CFG.rareMaxSessions treningów, ostatni ponad CFG.rareStaleDays dni przed najnowszym treningiem.
+const isRare = (e, latest) => e.kind === "cardio" || e.sessions <= CFG.rareMaxSessions && dayDiff(new Date(Math.max(...e.sets.map(s => +s.workout.start))), latest) > CFG.rareStaleDays;
 
 function renderRecords() {
   const col = COLS.find(c => c.key === sortKey);
   const latest = MODEL.workouts[MODEL.workouts.length - 1].start;
-  const rows = [...MODEL.exercises].sort((a, b) => {
+  const rows = recordRows().sort((a, b) => {
     const va = col.val(a), vb = col.val(b);
     return (typeof va === "string" ? va.localeCompare(vb) : va - vb) * sortDir || a.name.localeCompare(b.name);
   });
@@ -3478,8 +3141,8 @@ function renderRecords() {
   const fill = (t, list) => {
     t.innerHTML = `<thead><tr>${COLS.map(c =>
       `<th data-key="${c.key}" class="sortable${c.num ? " num" : ""}" aria-sort="${c.key === sortKey ? (sortDir > 0 ? "ascending" : "descending") : "none"}"><button type="button">${esc(c.label)}<span class="arrow" aria-hidden="true">${c.key === sortKey ? (sortDir > 0 ? "▲" : "▼") : ""}</span></button></th>`).join("")}</tr></thead>
-      <tbody>${list.map(e => `<tr>${COLS.map((c, i) => `<td class="${c.num ? "num" : ""}${i === 1 ? " lead" : ""}" data-label="${esc(c.label)}"><span>${cell(e, c.key)}</span></td>`).join("")}</tr>`).join("")}</tbody>`;
-    t.className = "sticky-first rec stack";
+      <tbody>${list.map(e => `<tr>${COLS.map((c, i) => `<td class="${c.num ? "num" : ""}${i === 0 ? " lead" : ""}" data-label="${esc(c.label)}"><span>${cell(e, c.key)}</span></td>`).join("")}</tr>`).join("")}</tbody>`;
+    t.className = "rec stack";
     t.querySelectorAll("th button").forEach(btn => btn.addEventListener("click", () => {
       const k = btn.closest("th").dataset.key;
       sortDir = k === sortKey ? -sortDir : (k === "name" ? 1 : -1);
@@ -3493,19 +3156,51 @@ function renderRecords() {
   $("#rec-sort-key").innerHTML = COLS.map(c => `<option value="${c.key}"${c.key === sortKey ? " selected" : ""}>${esc(c.label)}</option>`).join("");
   $("#rec-sort-dir").textContent = sortDir > 0 ? "▲ rosnąco" : "▼ malejąco";
   $("#rec-sort-dir").setAttribute("aria-label", `Kierunek sortowania: ${sortDir > 0 ? "rosnąco" : "malejąco"}`);
-  const rule = `Rzadkie ćwiczenia: najwyżej ${CFG.rareMaxSessions} ${plTrening(CFG.rareMaxSessions)}, ostatni ponad ${CFG.rareStaleDays} dni przed najnowszym treningiem (${fmtDate(latest)}). ` +
-    `Ustawienia: CFG.rareMaxSessions i CFG.rareStaleDays.`;
-  $("#rare-rule").textContent = rule + " Są w zwiniętej grupie pod główną tabelą.";
+  const rule = `Cardio oraz ćwiczenia z najwyżej ${CFG.rareMaxSessions} treningami, ostatnim ponad ${CFG.rareStaleDays} dni przed najnowszym (${fmtDate(latest)}).`;
+  $("#rare-rule").textContent = "Zwinięta grupa pod tabelą: " + rule;
   const more = $("#records-more");
   if (!rare.length) { more.innerHTML = ""; return; }
-  more.innerHTML = toggleBtn("rare-group", "disc", `Rzadkie ćwiczenia (${rare.length})`) +
+  more.innerHTML = toggleBtn("rare-group", "disc", `Rzadkie i cardio (${rare.length})`) +
     `<div id="rare-group"${OPEN.has("rare-group") ? "" : " hidden"}><p class="rare-note">${esc(rule)}</p>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Tabela rzadkich ćwiczeń"><table id="records-rare" class="sticky-first"></table></div></div>`;
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Tabela rzadkich ćwiczeń"><table id="records-rare"></table></div></div>`;
   fill($("#records-rare"), rare);
 }
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("#rekordy .an-open");
+  if (b) anOpen(b.dataset.anOpen, b);
+});
 
-function renderCharts() { renderProgress(); renderWeekly(); renderVolume(); renderTempo(); renderRpe(); }
-function render() { renderKPIs(); renderLast(); renderCharts(); renderMuscles(); renderCalendar(); renderRecords(); }
+function renderExtra() { renderVolume(); renderTempo(); renderRpe(); }
+// Wykresy liczą szerokość z układu, więc rysuję tylko to, co widoczne: widok przy przełączeniu, „dodatkowe” po rozwinięciu.
+const RENDER_VIEW = {
+  progres: () => renderProgress(),
+  trening: () => { renderWeekly(); renderWeekVolume(); renderMuscles(); renderCalendar(); if (OPEN.has("extra")) renderExtra(); },
+  historia: () => { renderLast(); renderRecords(); },
+};
+const NAV = $("nav.jump"), NAV_LINKS = [...NAV.querySelectorAll("a")];
+let view = location.hash.slice(1) in RENDER_VIEW ? location.hash.slice(1) : "progres";
+function showView(name) {
+  view = name;
+  hideTip();
+  NAV_LINKS.forEach(a => a.hash === "#" + name ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== "view-" + name; });
+  if (MODEL) RENDER_VIEW[name]();
+}
+NAV_LINKS.forEach(a => a.addEventListener("click", ev => {
+  ev.preventDefault();
+  try { history.replaceState(null, "", a.hash); } catch (e) { /* plik lokalny bez historii */ }
+  showView(a.hash.slice(1));
+  if (scrollY > NAV.offsetTop) scrollTo(0, NAV.offsetTop);
+}));
+new ResizeObserver(() => document.documentElement.style.setProperty("--nav-h", Math.round(NAV.getBoundingClientRect().height) + "px")).observe(NAV);
+document.addEventListener("click", ev => {
+  if (ev.target.closest && ev.target.closest('button[aria-controls="extra"]') && OPEN.has("extra") && MODEL) renderExtra();
+});
+function render() {
+  renderKPIs();
+  renderProgress();   // lista ćwiczeń dla „Analizy” powstaje tutaj, więc także przy starcie na innym widoku
+  showView(view);
+}
 
 function load(text) {
   const rows = parseCSV(text);
@@ -3522,11 +3217,6 @@ function load(text) {
   if (AN.open) anRender();
 }
 
-document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
-  progressMode = b.dataset.mode;
-  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-  if (MODEL) renderProgress();
-}));
 $("#rec-sort-key").addEventListener("change", ev => {
   sortKey = ev.target.value;
   sortDir = sortKey === "name" ? 1 : -1;
@@ -3549,42 +3239,11 @@ addEventListener("resize", () => {
   if (innerWidth === lastW) return;
   lastW = innerWidth;
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => { if (MODEL) { renderCharts(); if (AN.open) anRender(); } }, 150);
+  resizeTimer = setTimeout(() => { if (MODEL) { RENDER_VIEW[view](); if (AN.open) anRender(); } }, 150);
 });
-
-// ---------- Menu skoków ----------
-// Wysokość menu w --nav-h (scroll-padding-top), żeby po skoku nagłówek sekcji nie był pod menu.
-// Aktywna sekcja (aria-current) = ostatnia, której górna krawędź minęła dół menu; przy sekcjach obok siebie pierwsza z nich.
-const NAV = $("nav.jump"), NAV_LINKS = [...NAV.querySelectorAll("a")];
-const NAV_TARGETS = NAV_LINKS.map(a => document.getElementById(a.hash.slice(1)));
-const navH = () => NAV.getBoundingClientRect().height;
-new ResizeObserver(() => document.documentElement.style.setProperty("--nav-h", Math.round(navH()) + "px")).observe(NAV);
-function navActive(i) {
-  NAV_LINKS.forEach((a, k) => k === i ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
-  const a = NAV_LINKS[i], ul = NAV.querySelector("ul");
-  if (!a) return;
-  // Aktywny link widoczny w pasku (przewijanie tylko paska, nie strony).
-  const l = a.offsetLeft - ul.offsetLeft, r = l + a.offsetWidth;
-  if (l < ul.scrollLeft) ul.scrollLeft = l - 8;
-  else if (r > ul.scrollLeft + ul.clientWidth) ul.scrollLeft = r - ul.clientWidth + 8;
-}
-let navPick = -1;
-NAV_LINKS.forEach((a, k) => a.addEventListener("click", () => { navPick = k; }));
-function updateActive() {
-  const de = document.documentElement, line = navH() + 24;
-  let idx = -1, top = -Infinity;
-  NAV_TARGETS.forEach((el, k) => { const t = el.getBoundingClientRect().top; if (t <= line && t > top + 1) { idx = k; top = t; } });
-  // Kliknięta sekcja stoi obok aktywnej (ta sama wysokość, np. Tygodnie | Objętość): podświetlam klikniętą.
-  if (navPick >= 0 && idx >= 0 && Math.abs(NAV_TARGETS[navPick].getBoundingClientRect().top - top) <= 1) idx = navPick;
-  if (scrollY > 0 && innerHeight + scrollY >= de.scrollHeight - 2) idx = NAV_TARGETS.length - 1;   // koniec strony: ostatnia sekcja
-  navActive(idx);
-}
-addEventListener("scroll", updateActive, { passive: true });
-addEventListener("resize", updateActive);
 
 try { load($("#csv-data").textContent.trim()); }
 catch (err) { $("#error").textContent = "Błąd wczytywania danych: " + err.message; $("#error").hidden = false; }
-updateActive();
 </script>
 </body>
 </html>
