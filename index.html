@@ -1940,13 +1940,64 @@ const CFG = {
   // Przypięte notatki z Hevy (nazwa w Hevy → teksty): notatka zawierająca tylko taki tekst (bez wielkości liter, interpunkcji i spacji)
   // nie daje oznaczenia „trening z notatką”, tak jak same słowa maszyny („talerze” / „stos”) przy chest pressie. Tylko widok.
   pinnedNotes: {
-    "Shoulder Press (Machine Plates)": ["Przodem do oparcia"],
-    "Lat Pulldown (Machine)": ["Nachwyt"],
+    "Wyciskanie nad głowę (maszyna na talerze)": ["Przodem do oparcia"],
+    "Ściąganie drążka (maszyna)": ["Nachwyt"],
   },
   // Wspólne karty progresu ćwiczeń z masą ciała (tylko widok): tytuł karty i ćwiczenia (nazwy z Hevy) jako osobne serie, każda z własną linią
   // (bez połączenia między seriami) i wartością = suma powtórzeń wszystkich serii roboczych. Ćwiczenie z masą ciała spoza listy ma własną kartę.
-  repsCards: [{ title: "Brzuch – unoszenie na poręczach", names: ["Knee Raise Parallel Bars", "Leg Raise Parallel Bars"] }],
+  repsCards: [{ title: "Brzuch – unoszenie na poręczach", names: ["Unoszenie kolan w podporze na poręczach", "Unoszenie nóg na poręczach"] }],
   // Aliasy (błędnie wybrane ćwiczenia) i okresy maszyn są w decyzje.md (typy „alias” i „maszyna”).
+};
+// Nazwy ćwiczeń zależą od języka Hevy. Dashboard używa polskich; angielskie (stary eksport, decyzje.md) tłumaczy przy wczytaniu,
+// a reguły (FAMILIES, MUSCLE_RULES) dopasowuje do nazwy angielskiej. Nowe ćwiczenie: dopisać parę, inaczej może trafić do „Inne”.
+const EN_PL = {
+  "Bench Press (Dumbbell)": "Wyciskanie leżąc (hantle)",
+  "Bicep Curl (Dumbbell)": "Uginanie ramion (hantle)",
+  "Bicep Curl (Machine)": "Uginanie ramion (maszyna)",
+  "Chest Fly (Dumbbell)": "Rozpiętki (hantle)",
+  "Chest Fly (Machine)": "Rozpiętki (maszyna)",
+  "Chest Press (Machine)": "Wyciskanie na klatkę (maszyna)",
+  "Crunch (Machine)": "Brzuszki (maszyna)",
+  "Cycling": "Jazda na rowerze",
+  "Decline Crunch": "Brzuszki na ławce ujemnej",
+  "Dumbbell Row": "Wiosłowanie jednorącz w podporze (hantla)",
+  "Elliptical Trainer": "Orbitrek",
+  "EZ Bar Biceps Curl": "Uginanie ramion (sztanga łamana)",
+  "Hip Thrust (Machine)": "Hip thrust (maszyna)",
+  "Knee Raise Parallel Bars": "Unoszenie kolan w podporze na poręczach",
+  "Lat Pulldown (Machine)": "Ściąganie drążka (maszyna)",
+  "Lateral Raise (Dumbbell)": "Wznosy bokiem (hantle)",
+  "Leg Extension (Machine)": "Prostowanie nóg (maszyna)",
+  "Leg Press (Machine)": "Wyciskanie nogami (maszyna)",
+  "Leg Raise Parallel Bars": "Unoszenie nóg na poręczach",
+  "Preacher Curl (Barbell)": "Uginanie ramion na modlitewniku (sztanga)",
+  "Preacher Curl (Machine)": "Uginanie ramion na modlitewniku (maszyna)",
+  "Pullover (Dumbbell)": "Pullover (hantla)",
+  "Push Up": "Pompki",
+  "Rear Delt Reverse Fly (Dumbbell)": "Odwrotne rozpiętki (hantle)",
+  "Rear Delt Reverse Fly (Machine)": "Odwrotne rozpiętki (maszyna)",
+  "Seated Leg Curl (Machine)": "Uginanie nóg siedząc (maszyna)",
+  "Seated Overhead Press (Dumbbell)": "Wyciskanie żołnierskie siedząc (hantle)",
+  "Seated Row (Machine)": "Wiosłowanie siedząc (maszyna)",
+  "Seated Shoulder Press (Machine)": "Wyciskanie nad głowę siedząc (maszyna)",
+  "Seated Triceps Press": "Wyciskanie na triceps siedząc (maszyna)",
+  "Shoulder Press (Dumbbell)": "Wyciskanie nad głowę (hantle)",
+  "Shoulder Press (Machine Plates)": "Wyciskanie nad głowę (maszyna na talerze)",
+  "Squat (Dumbbell)": "Przysiad z hantlami",
+  "Treadmill": "Bieżnia",
+  "Triceps Extension (Dumbbell)": "Prostowanie ramion nad głową z hantlą",
+};
+// Nazwa po polsku; także maszyna z decyzje.md ze słowem w nawiasie, np. „Chest Press (stos)”.
+const toPl = name => {
+  if (EN_PL[name]) return EN_PL[name];
+  const m = name.match(/^(.+?) (\([^()]*\))$/), pl = m && EN_PL[m[1] + " (Machine)"];
+  return pl ? `${pl.replace(/ \(maszyna\)$/, "")} ${m[2]}` : name;
+};
+const PL_EN = Object.fromEntries(Object.entries(EN_PL).map(([en, pl]) => [pl, en]));
+// Nazwa angielska do reguł: bez końcówki rutyny i wariantu; maszyna z notatki („… (talerze)”) jak jej ćwiczenie „(maszyna)”.
+const enName = name => {
+  const b = unrout(name).split(" – ")[0];
+  return PL_EN[b] || PL_EN[b.replace(/ \([^()]*\)$/, "") + " (maszyna)"] || b;
 };
 // Rodziny ruchu: zamienniki robiące te same partie (gdy maszyna zajęta) trafiają do jednej grupy.
 // Ciężar dalej liczy się osobno dla każdej maszyny / wariantu.
@@ -1970,7 +2021,7 @@ const FAMILIES = [
   // Unoszenie nóg prostych i unoszenie kolan to jedna rodzina, ale osobne ćwiczenia (karta CFG.repsCards).
   ["Brzuch", /crunch|knee raise|leg raise|plank|sit ?up/i],
 ];
-const familyOf = name => (FAMILIES.find(([, re]) => re.test(name)) || [name])[0];
+const familyOf = name => (FAMILIES.find(([, re]) => re.test(enName(name))) || [name])[0];
 // Cykl treningowy w dniu `date`: 0 = cykl 1, 1 = cykl 2 (od CFG.cycleFrom[0]) …
 const cycleOf = date => CFG.cycleFrom.filter(s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d) <= date; }).length;
 
@@ -1998,7 +2049,7 @@ function parseDecisions(md) {
     if (c.length < 5 || !/^\d{4}-\d{2}-\d{2}$/.test(c[0])) continue;
     const date = day(c[0]);
     const until = [...c[3].matchAll(/(?<![\p{L}\d])do\s+(\d{4}-\d{2}-\d{2})(?!\d)/gu)].map(m => day(m[1])).find(u => u >= date) || null;
-    rows.push({ date, ex: c[1], type: c[2], change: c[3], why: c[4], until,
+    rows.push({ date, ex: toPl(c[1]), type: c[2], change: c[3], why: c[4], until,
       end: until && new Date(until.getFullYear(), until.getMonth(), until.getDate() + 1) });
   }
   return rows;
@@ -2028,7 +2079,7 @@ const splitOn = date => date >= ROUTINE_SPLIT_FROM;
 // Obowiązuje od daty wpisu; wpisy spoza zakresu to osobna maszyna.
 const ALIASES = DECISIONS.filter(d => d.type === "alias").map(d => {
   const m = d.change.match(/jako\s+(.+?)(?:\s+do\s+(\d{4}-\d{2}-\d{2}))?\s*$/i) || [];
-  return { ex: d.ex, to: m[1], from: d.date, until: d.end };
+  return { ex: d.ex, to: m[1] && toPl(m[1]), from: d.date, until: d.end };
 }).filter(a => a.to);
 const aliasOf = (name, date) => (ALIASES.find(a => a.ex === name && date >= a.from && (!a.until || date < a.until)) || { to: name }).to;
 const baseName = ex => ex.replace(/\s*\(.*?\)\s*/g, " ").trim();
@@ -2170,6 +2221,7 @@ function seriesName(name, w, keep, weighted) {
 }
 function buildModel(rows) {
   const byKey = new Map(), warnings = new Map();
+  for (const r of rows) if (r.exercise_title) r.exercise_title = toPl(r.exercise_title);
   // Ćwiczenie z ciężarem w danym treningu (choć jedna seria z ciężarem): wszystkie jego serie w tym treningu dostają tę samą nazwę serii.
   const weightedIn = new Set(rows.filter(r => num(r.weight_kg) > 0).map(r => r.start_time + "|" + r.exercise_title));
   for (const r of rows) {
@@ -2719,11 +2771,15 @@ function currentMachine(f) {
 // treningu). Pominięte zostają w rekordach. Zwraca powód pominięcia albo null.
 const cardPts = list => list.filter(p => !isExcluded(p.date));
 // Stary wariant (wpis „maszyna … inny wariant”) zostaje na karcie, dopóki jest na niej nowy wariant (bez niego: jak zwykła maszyna).
+// Seria sprzed podziału na rutyny (cykl 3) to to samo ćwiczenie co jego serie „ · Hard” / „ · Light”: zostaje, dopóki któraś z nich jest aktywna.
+const successorsOf = e => routineOfName(e.name) ? [] : MODEL.exercises.filter(x => x.kind === e.kind && routineOfName(x.name) && unrout(x.name) === e.name);
+const seriesLabel = e => successorsOf(e).length ? `${e.name} · przed cyklem 3` : e.name;
 function offCards(e, pts) {
   const v = variantPeriod(e.name), succ = v && MODEL.exByName.get(v.ex);
   if (v) return succ && succ.kind === e.kind ? offCards(succ, cardPts(succ.progress || succ.repsProgress || [])) : offCards({ name: "" }, pts);
   if (isClosed(e.name)) return "zamknięty okres";
   if (!pts.length) return "tylko dni wyjątków";
+  if (successorsOf(e).some(x => !offCards(x, cardPts(x.progress || [])))) return null;
   const latest = MODEL.workouts[MODEL.workouts.length - 1].start;
   return dayDiff(pts[pts.length - 1].date, latest) > CFG.activeDays ? `nieużywane od ponad ${CFG.activeDays} dni` : null;
 }
@@ -2797,7 +2853,7 @@ function repsCard(host, g, M) {
   const first = g.list[0].name;
   const card = document.createElement("div");
   card.className = "mini";
-  card.innerHTML = `<h3>${esc(g.title || (FAMILIES.some(([, re]) => re.test(first)) ? familyOf(first) : first))}</h3>${meta}<div class="chart"></div>`;
+  card.innerHTML = `<h3>${esc(g.title || (FAMILIES.some(([, re]) => re.test(enName(first))) ? familyOf(first) : first))}</h3>${meta}<div class="chart"></div>`;
   host.appendChild(card);
   if (!series.length) return;
   lineChart($(".chart", card), { series, markers: markersFor(familyOf(first), g.list.map(e => e.name)), unit, fmt, yFixed: rpeMode ? M.yFixed : null,
@@ -2837,7 +2893,7 @@ function renderProgress() {
       continue;
     }
     const series = f.list.slice(0, SERIES_VARS.length).map((e, i) => ({
-      e, name: e.name, color: css(SERIES_VARS[i]), shape: SHAPES[i], dashed: e.uncertain,
+      e, name: seriesLabel(e), color: css(SERIES_VARS[i]), shape: SHAPES[i], dashed: e.uncertain,
       points: e.cardProgress.filter(x => M.val(x) != null).map(x => ({
         d: x.date, v: M.val(x), note: x.note, title: x.workout.title, solo: x.solo,
         rows: tipRow("Najcięższa seria", `${nf(x.kg, 1)} kg × ${nf(x.reps)}`) +
@@ -2931,8 +2987,9 @@ function anMachines(it) {
   const latest = MODEL.workouts[MODEL.workouts.length - 1].start;
   const split = it.kind === "reps" || !splitOn(latest) ? [] : withPts.filter(e => routineOfName(e.name) && !variantPeriod(e.name) && !e.uncertain)
     .sort((a, b) => routineOfName(a.name).localeCompare(routineOfName(b.name)) || a.name.localeCompare(b.name));
-  const curs = split.length ? split : [it.kind === "reps" ? withPts.reduce((b, e) => !b || lastOf(e) > lastOf(b) ? e : b, null) : currentMachine(it.f)].filter(Boolean);
-  return { cur: curs[0] || null, curs, older: withPts.filter(e => !curs.includes(e)).sort((a, b) => lastOf(b) - lastOf(a)) };
+  const before = withPts.filter(e => split.some(x => unrout(x.name) === e.name));
+  const curs = split.length ? [...split, ...before] : [it.kind === "reps" ? withPts.reduce((b, e) => !b || lastOf(e) > lastOf(b) ? e : b, null) : currentMachine(it.f)].filter(Boolean);
+  return { curs, before, older: withPts.filter(e => !curs.includes(e)).sort((a, b) => lastOf(b) - lastOf(a)) };
 }
 // Początek zakresu czasu (null = całość).
 function anStart(range) {
@@ -3010,7 +3067,7 @@ function anRender() {
     inp.closest("label").classList.toggle("dis", off || lock);
   }
   $("#an-old").checked = AN.old;
-  const { cur, curs, older } = anMachines(it);
+  const { curs, before, older } = anMachines(it);
   const machines = [...curs, ...(AN.old ? older : [])];
   // Zakres bez żadnego treningu tego ćwiczenia (np. leg extension w bieżącym cyklu): pokazuję „Całość” i zaznaczam ten przycisk;
   // zapamiętany wybór zakresu (AN.range) zostaje, więc kolejne ćwiczenie wraca do niego.
@@ -3046,14 +3103,14 @@ function anRender() {
 
   const metaTxt = e => {
     const p = inWin(e), a = p[0], b = p[p.length - 1], n = p.length;
-    return `${e.name} · ${n} ${plTrening(n)} w zakresie` + (n ? (isReps ? `, suma ${nf(a.sum)} → ${nf(b.sum)} powt.` : `, ${nf(a.kg, 1)} → ${nf(b.kg, 1)} kg`) : "");
+    return `${seriesLabel(e)} · ${n} ${plTrening(n)} w zakresie` + (n ? (isReps ? `, suma ${nf(a.sum)} → ${nf(b.sum)} powt.` : `, ${nf(a.kg, 1)} → ${nf(b.kg, 1)} kg`) : "");
   };
-  $("#an-meta").textContent = curs.length ? `Aktualnie: ${curs.map(metaTxt).join("; ")}` : "Brak ćwiczenia z danymi.";
+  $("#an-meta").textContent = curs.length ? `Aktualnie: ${curs.filter(e => !before.includes(e) || inWin(e).length).map(metaTxt).join("; ")}` : "Brak ćwiczenia z danymi.";
   const mIcon = i => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><path d="${shapePath(SHAPE(i), 7, 7, 4)}" fill="${css("--text-secondary")}"/></svg>`;
   const axisTxt = { kg: "lewa oś, kg", e1rm: "lewa oś, kg", rpe: rpeRight ? "prawa oś, 6–10" : "oś 6–10", reps: repsSep ? "osobny wykres poniżej" : "lewa oś, powt." };
   $("#an-legend").innerHTML = AN_MEASURES.filter(([k]) => eff[k]).map(([k, name, tok, dash]) =>
     `<span>${seriesIcon("circle", css(tok), dash || false)}${esc(name)} (${axisTxt[k]})</span>`).join("") +
-    (machines.length > 1 ? machines.map((e, i) => `<span>${mIcon(i)}${esc(e.name)}${i < curs.length ? " (aktualna, z linią)" : " (starsza, same punkty)"}</span>`).join("") : "");
+    (machines.length > 1 ? machines.map((e, i) => before.includes(e) && !inWin(e).length ? "" : `<span>${mIcon(i)}${esc(seriesLabel(e))}${before.includes(e) ? " (z linią)" : i < curs.length ? " (aktualna, z linią)" : " (starsza, same punkty)"}</span>`).join("") : "");
   $("#an-reps-wrap").hidden = !repsSep;
 
   const host = $("#an-chart");
@@ -3096,7 +3153,7 @@ const MUSCLE_SECTIONS = [
   ["Brzuch", ["Brzuch"]],
   ["Inne", ["Inne"]],
 ];
-const muscleOf = name => (MUSCLE_RULES.find(([re]) => re.test(name)) || [null, "Inne"])[1];
+const muscleOf = name => (MUSCLE_RULES.find(([re]) => re.test(enName(name))) || [null, "Inne"])[1];
 // Skala objętości: każdy kolor ≥ 3:1 względem karty, ciemny tekst na każdym ≥ 4.5:1.
 const RAMP = ["#3f80da", "#5b95e3", "#80aeec", "#a8c8f3", "#d0e2fa"];
 const rampIdx = (v, max) => v <= 0 ? -1 : Math.min(4, Math.floor((v / max) * 5 - 1e-9));
