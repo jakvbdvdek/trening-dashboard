@@ -149,6 +149,16 @@ td.num, th.num { text-align: right; }
 td { vertical-align: top; }
 td.nw { white-space: nowrap; }
 tbody tr:hover td { background: var(--surface-2); }
+.tl-day h3 { margin: 14px 0 4px; font-size: 15px; }
+.tl-day ul { list-style: none; margin: 0; padding: 0; }
+.tl-day li { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 0 16px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--grid); }
+.tl-ev { display: flex; flex-wrap: wrap; gap: 2px 20px; font-size: 15px; }
+#timeline > .disc { margin-top: 12px; }
+@media (max-width: 700px) { .tl-day li { grid-template-columns: minmax(0, 1fr); padding-bottom: 8px; } }
+table.reps td, table.reps th { padding: 8px 6px; }
+table.reps tbody td { white-space: nowrap; }
+table.reps .tag { margin-left: 6px; }
+#an-view { margin: 12px 0 4px; }
 .vnote { display: block; font-size: 13px; color: var(--text-muted); }
 .tag { display: inline-block; font-size: 13px; color: var(--text-muted); border: 1px solid var(--control-border); border-radius: 999px; padding: 0 7px; margin-left: 8px; }
 table.last .why { color: var(--text-muted); font-size: 14px; }
@@ -309,6 +319,11 @@ html { scroll-padding-top: calc(var(--nav-h, 56px) + 12px); }
       <div class="card-head"><div><h2 id="last-title">Ostatni trening</h2><p id="last-sub"></p></div></div>
       <div id="last-warn"></div>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Tabela ostatniego treningu"><table id="last"></table></div>
+    </section>
+
+    <section class="card" id="os-rekordow">
+      <div class="card-head"><div><h2>Oś rekordów</h2><p id="timeline-sub"></p></div></div>
+      <div id="timeline"></div>
     </section>
 
     <section class="card" id="rekordy">
@@ -1740,6 +1755,10 @@ Dziennik świadomych decyzji, których nie da się wyczytać z eksportu Hevy (`d
     <div class="legend" id="an-legend"></div>
     <div class="chart" id="an-chart"></div>
     <p class="muted" id="an-note"></p>
+    <div class="seg" id="an-view" role="group" aria-label="Pod wykresem">
+      <button type="button" data-v="list">Treningi</button><button type="button" data-v="reps">Rekordy powtórzeń</button>
+    </div>
+    <div id="an-reps"></div>
     <ol class="an-list" id="an-list"></ol>
   </div>
 </div>
@@ -1776,6 +1795,7 @@ const CFG = {
   // Karty i „Analiza ćwiczenia”: linia = najlepsza wartość z ostatnich lineDays dni treningów maszyny; zmiana liczona za changeDays dni.
   lineDays: 21,
   changeDays: 28,
+  timelineShown: 3,        // oś rekordów: tyle ostatnich treningów z rekordem widać od razu, reszta zwinięta
   // Aliasy (błędnie wybrane ćwiczenia) i okresy maszyn są w decyzje.md (typy „alias” i „maszyna”).
 };
 // Nazwy ćwiczeń zależą od języka Hevy. Dashboard używa polskich; angielskie (stary eksport, decyzje.md) tłumaczy przy wczytaniu,
@@ -2137,7 +2157,7 @@ function analyzeExercise(e) {
       return {
         workout: w, date: w.start, kg: top.kg, reps: top.reps, bestSet,
         e1rm: e1rm(bestSet), volume: sum(sets, s => s.kg * s.reps), sets: sets.length,
-        sum: sum(sets, s => s.reps), setsTxt: sets.map(s => `${nf(s.kg, 1)} × ${s.reps}`).join(" / "),   // do widoku „Analiza ćwiczenia”
+        sum: sum(sets, s => s.reps), work: sets.map(s => ({ kg: s.kg, reps: s.reps })), setsTxt: sets.map(s => `${nf(s.kg, 1)} × ${s.reps}`).join(" / "),   // do widoku „Analiza ćwiczenia”
         rpe: mean(sets.filter(s => s.rpe != null).map(s => s.rpe)),
         // Trening z oboma słowami maszyny nie dostaje kółka „z notatką”: pełna notatka jest w ostrzeżeniu w „Ostatnim treningu”.
         note: sets.some(s => s.solo) ? "" : noteContent((e.sets.find(s => s.workout === w && s.note) || {}).note || "", e.sets.find(s => s.workout === w).source, e.name),
@@ -2559,6 +2579,66 @@ const changeTxt = (m, unit) => {
 const rtName = rt => rt ? ROUTINE_SUFFIX[rt] : "";
 const topSet = (m, p) => m.kind === "weight" ? `${nf(p.kg, 1)} kg × ${nf(p.reps)}` : `${p.reps.join(" / ")} powt.`;
 
+// ---------- Rekordy powtórzeń i oś rekordów (widok) ----------
+// Liczone na maszynę z całej historii (jak karty: bez dni wyłączonych). Kolejne treningi po kolei; pierwszy trening maszyny to punkt startu, nie rekord.
+// Ciężar: cięższa seria niż kiedykolwiek. Szac. 1RM: wyższy niż kiedykolwiek. Powtórzenia: na ciężarze nie większym od rekordowego
+// więcej powtórzeń niż w jakiejkolwiek wcześniejszej serii z tym albo większym ciężarem.
+function recordEvents(m) {
+  const before = [], out = [];
+  let maxKg = 0, maxE = 0;
+  m.pts.forEach((p, i) => {
+    const top = new Map();
+    for (const s of p.work) top.set(s.kg, Math.max(top.get(s.kg) || 0, s.reps));
+    const today = [...top].map(([kg, reps]) => ({ kg, reps })).sort((a, b) => b.kg - a.kg);
+    const e = rnd1(p.e1rm), ev = [];
+    if (i) {
+      if (today[0].kg > maxKg) ev.push({ type: "Ciężar", txt: `${nf(today[0].kg, 1)} kg × ${today[0].reps}`, was: `${nf(maxKg, 1)} kg` });
+      if (e > maxE) ev.push({ type: "Szac. 1RM", txt: `${nf(e, 1)} kg`, was: `${nf(maxE, 1)} kg` });
+      for (const s of today) {
+        if (s.kg > maxKg || before.some(b => b.kg >= s.kg && b.reps >= s.reps) || today.some(t => t.kg > s.kg && t.reps >= s.reps)) continue;
+        const same = before.filter(b => b.kg === s.kg);
+        ev.push({ type: "Powtórzenia", txt: `${nf(s.kg, 1)} kg × ${s.reps}`, was: same.length ? `× ${Math.max(...same.map(b => b.reps))}` : "" });
+      }
+    }
+    if (ev.length) out.push({ date: p.date, rt: p.rt, m, ev });
+    before.push(...p.work);
+    maxKg = Math.max(maxKg, today[0].kg);
+    maxE = Math.max(maxE, e);
+  });
+  return out;
+}
+// Najwięcej powtórzeń w jednej serii na każdym użytym ciężarze; data = pierwsze osiągnięcie, prev = poprzedni najlepszy wynik na tym ciężarze.
+function repTable(m) {
+  const map = new Map();
+  for (const p of m.pts) {
+    const top = new Map();
+    for (const s of p.work) top.set(s.kg, Math.max(top.get(s.kg) || 0, s.reps));
+    for (const [kg, reps] of top) {
+      const r = map.get(kg);
+      if (!r) map.set(kg, { kg, reps, date: p.date, prev: null });
+      else if (reps > r.reps) map.set(kg, { kg, reps, date: p.date, prev: r.reps });
+    }
+  }
+  return [...map.values()].sort((a, b) => b.kg - a.kg);
+}
+const recentFrom = () => addDays(midnight(MODEL.workouts[MODEL.workouts.length - 1].start), -CFG.changeDays);
+function renderTimeline() {
+  const events = machines().filter(m => m.kind === "weight").flatMap(recordEvents)
+    .sort((a, b) => b.date - a.date || a.m.name.localeCompare(b.m.name));
+  const days = list => {
+    const byDay = new Map();
+    for (const x of list) { const k = +midnight(x.date); if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(x); }
+    return [...byDay.values()].map(rows => `<div class="tl-day"><h3>${esc(fmtDate(rows[0].date))}${rows[0].rt ? `<span class="tag">${rtName(rows[0].rt)}</span>` : ""}</h3><ul>${rows.map(x =>
+      `<li><button type="button" class="an-open link" data-an-open="${esc(x.m.key)}" aria-haspopup="dialog" aria-expanded="false">${esc(x.m.name)}</button><div class="tl-ev">${x.ev.map(v =>
+        `<span><span class="muted">${v.type}</span> <b>${esc(v.txt)}</b>${v.was ? ` <span class="muted">(było ${esc(v.was)})</span>` : ""}</span>`).join("")}</div></li>`).join("")}</ul></div>`).join("");
+  };
+  const shown = [...new Set(events.map(x => +midnight(x.date)))].slice(0, CFG.timelineShown);
+  const recent = events.filter(x => shown.includes(+midnight(x.date))), older = events.filter(x => !shown.includes(+midnight(x.date)));
+  $("#timeline-sub").textContent = `Kiedy padł nowy ciężar, szacowany 1RM albo więcej powtórzeń; od razu widać ${CFG.timelineShown} ostatnie treningi z rekordem.`;
+  $("#timeline").innerHTML = (days(recent) || `<p class="muted">Brak rekordów.</p>`) +
+    (older.length ? toggleBtn("tl-older", "disc", `Pokaż wcześniejsze (${older.length})`, "Ukryj wcześniejsze") + `<div id="tl-older"${OPEN.has("tl-older") ? "" : " hidden"}>${days(older)}</div>` : "");
+}
+
 // ---------- Znaczniki decyzji ----------
 const MARK_TYPES = new Set(["ciezar", "kolejnosc", "zasada", "kategoria", "maszyna"]);   // wpisy dla ćwiczeń
 const MARK_TYPES_ALL = new Set(["kategoria", "wyjatek"]);                                 // wpisy dla całego planu (*)
@@ -2632,7 +2712,7 @@ $("#multiples").addEventListener("click", ev => {
 
 // ---------- Analiza ćwiczenia (widok otwierany z karty albo z tabeli rekordów) ----------
 // Panel na szerokość strony (telefon: pełny ekran): jedna maszyna, jedna miara naraz, pod wykresem lista treningów.
-const AN = { open: false, items: [], key: null, m: "e1rm", range: "all", marks: false, trigger: null };
+const AN = { open: false, items: [], key: null, m: "e1rm", range: "all", marks: false, view: "list", trigger: null };
 const AN_MEASURES = [["e1rm", "Szac. 1RM"], ["kg", "Ciężar"], ["reps", "Powtórzenia"], ["rpe", "RPE"]];
 const AN_RANGES = [["all", "Całość"], ["cycle", "Bieżący cykl"], ["last", `Ostatnie ${CFG.recentWorkouts} treningów`]];
 const AN_STORE = "dashboard-analiza-2";
@@ -2644,9 +2724,10 @@ function anLoadPrefs() {
     if (AN_MEASURES.some(([k]) => k === p.m)) AN.m = p.m;
     if (AN_RANGES.some(([k]) => k === p.range)) AN.range = p.range;
     AN.marks = !!p.marks;
+    if (p.view === "reps") AN.view = "reps";
   } catch (e) { /* bez zapamiętanego wyboru */ }
 }
-function anSavePrefs() { try { sessionStorage.setItem(AN_STORE, JSON.stringify({ m: AN.m, range: AN.range, marks: AN.marks })); } catch (e) { /* bez zapamiętywania */ } }
+function anSavePrefs() { try { sessionStorage.setItem(AN_STORE, JSON.stringify({ m: AN.m, range: AN.range, marks: AN.marks, view: AN.view })); } catch (e) { /* bez zapamiętywania */ } }
 // Początek zakresu czasu (null = całość).
 function anStart(range) {
   const ws = MODEL.workouts, latest = ws[ws.length - 1].start;
@@ -2703,6 +2784,7 @@ $("#an").addEventListener("click", ev => { if (ev.target === $("#an")) anClose()
 $("#an-ex").addEventListener("change", ev => { AN.key = ev.target.value; anRender(); document.querySelectorAll(".an-open").forEach(b => b.setAttribute("aria-expanded", String(b.dataset.anOpen === AN.key))); });
 $("#an-marks").addEventListener("change", ev => { AN.marks = ev.target.checked; anSavePrefs(); anRender(); });
 document.querySelectorAll("#an-measure button").forEach(b => b.addEventListener("click", () => { AN.m = b.dataset.m; anSavePrefs(); anRender(); }));
+document.querySelectorAll("#an-view button").forEach(b => b.addEventListener("click", () => { AN.view = b.dataset.v; anSavePrefs(); anRender(); }));
 document.querySelectorAll("#an-range button").forEach(b => b.addEventListener("click", () => { AN.range = b.dataset.range; anSavePrefs(); anRender(); }));
 
 function anRender() {
@@ -2739,6 +2821,16 @@ function anRender() {
     <div>${esc(isReps ? p.reps.join(" / ") + " powt." : p.setsTxt)}</div>
     <div class="muted">${isReps ? `suma ${nf(p.sum)}` : `1RM ${esc(nf(p.e1rm, 1))}`}${p.rpe != null ? ` · RPE ${esc(nf(p.rpe, 1))}` : ""}</div>
     ${p.note ? `<div class="n">„${esc(p.note)}”</div>` : ""}</li>`).join("");
+  // Pod wykresem: lista treningów albo (ćwiczenia z ciężarem) rekordy powtórzeń z całej historii.
+  const reps = !isReps && AN.view === "reps";
+  $("#an-view").hidden = isReps;
+  document.querySelectorAll("#an-view button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === (reps ? "reps" : "list"))));
+  $("#an-list").hidden = reps;
+  const from = recentFrom();
+  $("#an-reps").innerHTML = reps ? `<p class="muted">Najwięcej powtórzeń w jednej serii na każdym ciężarze, z całej historii. „nowy” = z ostatnich ${CFG.changeDays} dni.</p>
+    <table class="reps"><thead><tr><th>Ciężar</th><th class="num">Powt.</th><th>Kiedy</th><th class="num">Wcześniej</th></tr></thead><tbody>${repTable(it).map(r =>
+      `<tr><td><b>${esc(nf(r.kg, 1))} kg</b></td><td class="num"><b>${r.reps}</b></td><td>${esc(dm(r.date))}${midnight(r.date) > from ? `<span class="tag">nowy</span>` : ""}</td><td class="num">${r.prev == null ? "—" : r.prev}</td></tr>`).join("")}</tbody></table>` : "";
+
 }
 anLoadPrefs();
 
@@ -3166,7 +3258,7 @@ function renderRecords() {
   fill($("#records-rare"), rare);
 }
 document.addEventListener("click", ev => {
-  const b = ev.target.closest && ev.target.closest("#rekordy .an-open");
+  const b = ev.target.closest && ev.target.closest("#rekordy .an-open, #os-rekordow .an-open");
   if (b) anOpen(b.dataset.anOpen, b);
 });
 
@@ -3175,7 +3267,7 @@ function renderExtra() { renderVolume(); renderTempo(); renderRpe(); }
 const RENDER_VIEW = {
   progres: () => renderProgress(),
   trening: () => { renderWeekly(); renderWeekVolume(); renderMuscles(); renderCalendar(); if (OPEN.has("extra")) renderExtra(); },
-  historia: () => { renderLast(); renderRecords(); },
+  historia: () => { renderLast(); renderTimeline(); renderRecords(); },
 };
 const NAV = $("nav.jump"), NAV_LINKS = [...NAV.querySelectorAll("a")];
 let view = location.hash.slice(1) in RENDER_VIEW ? location.hash.slice(1) : "progres";
